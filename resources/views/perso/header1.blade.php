@@ -1,0 +1,41 @@
+<link rel="stylesheet" href="{{URL::asset('css/custom-header.css')}}">
+<div class="custom-header">
+
+    <div class="school-nav">
+         <p><strong>REPUBLIQUE DU CAMEROUN</strong></p>
+        <p><strong>PAIX-TRAVAIL-PATRIE</strong></p>
+        <p class="dot-bar">***********************</p>
+        <p><strong>MINISTERE DE L'EMPLOI ET DE LA FORMATION PROFESSIONNELLE </strong></p>
+        <p><strong>DELEGATION REGIONALE DU CENTRE</strong></p>
+        <p class="traduction">FORMATION EN HOTELLERIE - RESTAURATION</p>
+        <p class="traduction">Tel: 650 201 300 BP:4615 yaoundé</p>
+    </div>
+
+    <div class="logo-nav">
+
+    </div>
+    <div class="other-nav">
+       <p><strong>REPUBlIC OF CAMEROON</strong></p>
+        <p><strong>PEACE-WORK-FATHERLAND</strong></p>
+        <p class="dot-bar">***********************</p>
+        <p><strong>MINISTRY OF VOCATIONAL TRAINING AND EMPLOYEMENT</strong></p>
+        <p><strong>REGIONAL DELEGATION OF CENTER</strong></p>
+        <p class="traduction">DISCIPLINE - TRAVAIL- SUCCES</p>
+         <p class="traduction">Site web: cef.hintel.cm</p>
+
+    </div>
+</div>
+<div class="titre-ecole" style="font-size: large; font-family: 'Arial Black'; text-align: center;">
+   CENTRE DE FORMATION HINTEL
+</div>
+
+<!-- <div class="footer " style="text-align-all: center; color: red; font-family: 'Arial Black';font-size: large;" >
+    Situé a la fabrique ngousso, a 100m de l'hopital général; Derrière l'école primaire maternelle des alouettes
+</div> -->
+<div class="div-bar">
+
+</div>
+
+
+
+
