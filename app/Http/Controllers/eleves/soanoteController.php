@@ -1001,7 +1001,7 @@ class soanoteController extends Controller {
                     //ajouts ISSBA
                     if( !$cps){
                         //if((!$cpst) && (!$cps)){
-                        $matieres[$l]=new pv_matiere($matiere->id,$note,$credit,$controle,$normal,$matiere->nom);
+                        $matieres[$l]=new pv_matiere($matiere->id,$note,$credit,$controle,$normal,$matiere->nom,$matiere->id_code);
 
                         if(!$minus_credit_cpst) {
                             $liste_mat[$l]=new matiere_groupe($matiere->id,$nom);
@@ -1011,26 +1011,26 @@ class soanoteController extends Controller {
                     if(!$minus_credit_cpst) {
                         if($cpst){
 
-                            $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit);
+                            $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit,$matiere->id_code);
                             $cst++;
 
 
                         }
 
                         if($cps){
-                            $composes[$c]= new compose_pv($matiere->id,$note,$credit,$cpstList,$nom,$credit,$matiere->type,$matiere->semestre,sizeof($cpstList));
+                            $composes[$c]= new compose_pv($matiere->id,$note,$credit,$cpstList,$nom,$credit,$matiere->type,$matiere->id_code,$matiere->semestre,sizeof($cpstList));
                             $c++;
 
 
                         }
 
                         if((!$cpst) && (!$cps)){
-                            $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit);
+                            $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit,$matiere->id_code);
                             $cst++;
 
 
 
-                            $composes[$c]= new compose_pv($matiere->id,$note,$credit,[$matiere->id_classe_matiere],$nom,$credit,$matiere->type,$matiere->semestre,1);
+                            $composes[$c]= new compose_pv($matiere->id,$note,$credit,[$matiere->id_classe_matiere],$nom,$credit,$matiere->type,$matiere->id_code,$matiere->semestre,1);
                             $c++;
 
 
@@ -1201,7 +1201,7 @@ class soanoteController extends Controller {
                 // ->where('groupe_matieres.id_nniveau','=',$nniveau)
                 ->where('id_cycle','=',$id_cycle)
                 ->where('classe_matiere.id_nniveau','=',$nniveau)
-                ->select(['matiere.*','classe_matiere.semestre','coef','type','classe_matiere.id AS id_classe_matiere'])
+                ->select(['matiere.*','classe_matiere.semestre','coef','type','id_code','classe_matiere.id AS id_classe_matiere'])
                 //->orderBy('groupe_matieres.id')
                 ->get();
          /*   $matiere_mere=matiere::whereIn('matiere.id',$gm->fetch('id_matiere_mere')->toArray())
@@ -1415,28 +1415,28 @@ class soanoteController extends Controller {
                     //ajouts ISSBA
                     if( !$cps){
                         //if((!$cpst) && (!$cps)){
-                        $matieres[$l]=new pv_matiere($matiere->id,$note,$credit,$controle,$normal,$matiere->nom);
+                        $matieres[$l]=new pv_matiere($matiere->id,$note,$credit,$controle,$normal,$matiere->nom,$matiere->id_code);
                         if(!$minus_credit_cpst) {
                             $liste_mat[$l]=new matiere_groupe($matiere->id,$nom);
                         }
                     }
                     if(!$minus_credit_cpst) {
                         if($cpst){
-                            $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit);
+                            $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit,$matiere->id_code,$matiere);
                             $cst++;
                         }
                         if($cps){
-                            $composes[$c]= new compose_pv($matiere->id,$note,$credit,$cpstList,$nom,$credit,$matiere->type,$matiere->semestre,sizeof($cpstList));
+                            $composes[$c]= new compose_pv($matiere->id,$note,$credit,$cpstList,$nom,$credit,$matiere->type,$matiere->semestre,$matiere->id_code,sizeof($cpstList));
                             $c++;
 
                         }
 
                             if((!$cpst) && (!$cps)){
-                                $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit);
+                                $composantes[$cst]= new composante_pv($matiere->id,$note,$matiere->id_classe_matiere,$nom,$credit,$matiere->id_code,$matiere);
                                 $cst++;
 
 
-                                $composes[$c]= new compose_pv($matiere->id,$note,$credit,[$matiere->id_classe_matiere],$nom,$credit,$matiere->type,$matiere->semestre,1);
+                                $composes[$c]= new compose_pv($matiere->id,$note,$credit,[$matiere->id_classe_matiere],$nom,$credit,$matiere->type,$matiere->id_code,$matiere->semestre,1);
                                 $c++;
 
 
@@ -2065,9 +2065,10 @@ class pv_matiere{
     public $controle;
     public $normal;
     public $nom_matiere;
+    public $id_code;
 
 
-    public  function __construct($id_m,$not,$cr,$con,$nor,$n_m)
+    public  function __construct($id_m,$not,$cr,$con,$nor,$n_m,$id_code)
     {
         $this->id_matiere=$id_m;
         $this->note=$not;
@@ -2075,6 +2076,7 @@ class pv_matiere{
         $this->controle=$con;
         $this->normal=$nor;
         $this->nom_matiere=$n_m;
+        $this->id_code=$id_code;
     }
 
 
@@ -2106,14 +2108,16 @@ class composante_pv{
     public $nom;
     public $credit;
     public $groupe_matiere;
+    public $id_code;
 
-    public function __construct($id,$n,$icm,$no,$credit)
+    public function __construct($id,$n,$icm,$no,$credit,$id_code)
     {
         $this->id=$id;
         $this->note=$n;
         $this->id_classe_matiere=$icm;
         $this->nom=$no;
         $this->credit=$credit;
+        $this->id_code=$id_code;
     }
 }
 class compose_pv{
@@ -2126,9 +2130,10 @@ class compose_pv{
     public $type;
     public $semestre;
     public $nbComposes;
+    public $id_code;
 
 
-    public function __construct($id,$n,$c,$cl,$no,$cr,$ty,$se,$nbC)
+    public function __construct($id,$n,$c,$cl,$no,$cr,$ty,$se,$nbC,$id_code)
     {
         $this->id=$id;
         $this->note=$n;
@@ -2139,5 +2144,6 @@ class compose_pv{
         $this->type=$ty;
         $this->semestre=$se;
         $this->nbComposes=$nbC;
+        $this->id_code=$id_code;
     }
 }

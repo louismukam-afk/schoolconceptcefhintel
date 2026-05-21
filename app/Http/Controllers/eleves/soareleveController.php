@@ -197,10 +197,10 @@ class soareleveController extends Controller {
                     ->where('id_eleve',$eleve->id,false)
                     ->where('sequence',6,false)
                     ->first();
-                if($note_cc1!=null){
-                    @$note1=$note_cc1->note;
+                if($note_cc1!=null || $note_sn1!=null ){
+                    @$note1=$note_cc1->note+$note_sn1->note;
                     if($note_rattrap1!=null){
-                        if($note1>=15){
+                        if($note1>=50){
                             $noteS1=$note1;
                         }else{
                             $noteS1=($note_cc1?$note_cc1->note:0)+$note_rattrap1->note;
@@ -218,8 +218,8 @@ class soareleveController extends Controller {
                     }
 
                 }
-                if($note_cc2!=null){
-                    @$note1=$note_cc2->note;
+                if($note_cc2!=null || $note_sn2!=null ){
+                    @$note1=$note_cc2->note+$note_sn2->note;
                     if($note_rattrap2!=null){
                         if($note1>=50){
                             $noteS2=$note1;
@@ -240,8 +240,8 @@ class soareleveController extends Controller {
 
                 }
                 $note=0;
-                if(is_numeric($noteS1)){
-                    $note=$noteS1;
+                if(is_numeric($noteS1) && is_numeric($noteS2)){
+                    $note=($noteS1+$noteS2)/2;
 
                 }elseif (!is_numeric($noteS2)){
                     $note=$noteS1;
@@ -340,33 +340,27 @@ class soareleveController extends Controller {
 
                 $sNote+=$co_note;
 		   }
-           dump($co_note);
-                   die();
-
 
 // $sNote+=$co_note;
 
                 $matieres[$l]=new pv1_matiere($compt->id_matiere,$co_note/$co_n,$s_co_coef,$compt->nom,$compt->type,$compt->semestre,$compt->id_code);
                 $l++;
+				
 				  }
-                /*  dump($matieres);
-            die();
-          */
+          
 	
 
 
 
-            
+          /*   dump($composantes);
+            die(); */
+
 
 
 
 
             if($sCoef==0) $sCoef=1;
-            if ($sNote!=null && $cst!=null) {
             $hh=$sNote/$cst;
-            }else
-            $hh=0;
-
 
 
       /*  dump($hh);

@@ -29,6 +29,10 @@ class listesController extends Controller {
         session(['big_title'=>trans('menu.gestion_inscriptions')]);
         $this->renewSchoolYear();
     }
+     public function home()
+    {
+        return view('inscriptions/index_fiche');
+    }
 
     public function index()
     {

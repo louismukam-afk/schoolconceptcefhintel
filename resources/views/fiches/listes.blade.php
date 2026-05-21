@@ -51,7 +51,7 @@
         <span class="col-md-12"><strong>Total: {{count($eleves)}}</strong></span>
         <br>
         <br>
-        <!--  <strong class="col-md-12">Conformément au LMD, les notes d'examen sont reportés sur 70 par étudiant</strong>
+       <!--   <strong class="col-md-12">Conformément au LMD, les notes d'examen sont reportés sur 20 par étudiant</strong>
           <strong  class="col-md-12">(Exemple: note sur 70= note sur 20*3.5)</strong> -->
 
 </div>

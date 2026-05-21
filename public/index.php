@@ -1,7 +1,5 @@
 <?php
-set_time_limit(90000);
-/**set_time_limit(60); // 60 secondes
-
+/**
  * Laravel - A PHP Framework For Web Artisans
  *
  * @package  Laravel
@@ -21,7 +19,7 @@ set_time_limit(90000);
 */
 
 
-require __DIR__.'/schoolconcept/bootstrap/autoload.php';
+require __DIR__.'/../bootstrap/autoload.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -37,7 +35,7 @@ require __DIR__.'/schoolconcept/bootstrap/autoload.php';
 
 
 
-$app = require_once __DIR__.'/schoolconcept/bootstrap/app.php';
+$app = require_once __DIR__.'/../bootstrap/app.php';
 
 /*
 |--------------------------------------------------------------------------

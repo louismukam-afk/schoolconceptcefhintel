@@ -75,9 +75,11 @@
                     <p class="col-md-6"><strong>DATE :</strong> {{$payement->date_payement}}</p>
                 </div>
                 <div class="row" style="padding-left:20mm">
-                    <p class="col-md-6" style="padding-top:5mm"><strong>SIGNATURE</strong></p>
-                    <p class="col-md-6 visa"><strong>Caissier <span class="traduction"> Cashier</span></strong></p>
+                    <p class="col-md-4" style="padding-top:5mm"><strong>SIGNATURE</strong></p>
+                    <p class="col-md-4 visa"><strong>Caissier <span class="traduction"> Cashier</span></strong></p>
+                    <p class="col-md-4 visa"><strong>Nom de la caissier(e) <span class="traduction"> {{$user}}</strong></p>
                 </div>
+
 
 
 

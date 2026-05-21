@@ -70,10 +70,12 @@
 
                 <div class="specialite-annee">
                     <div class="specialite">
-                        <p><strong>Spécialité/ Speciality : </strong> {{$classe->nom}} <strong>- Niveau/ level : </strong>{{$nniveau->nom}}</p>
+                        <p><strong>Spécialité/ Speciality : </strong> {{$classe->nom}} <strong>- Niveau/ level : </strong>{{$nniveau->nom}}   
+                        <strong>Année académique/ Academic Year : </strong> {{session('year')}}</p>
+                      
                     </div>
                     <div class="annee_a">
-                        <p><strong>Année académique/ Academic Year : </strong> {{session('year')}}</p>
+                      
 
                     </div>
                 </div>
@@ -109,7 +111,7 @@
                             <td style="text-align: center">{{getSemestre($matiere->semestre)}}</td>
                             <td style="text-align: center">{{$matiere->credit}}</td>
                             <!--  <td>{{$matiere->note}}</td>-->
-                            <td style="text-align: center">{{round($matiere->note/1.5,5)}} </td>
+                            <td style="text-align: center">{{round($matiere->note/5,6)}} </td>
                             <td style="text-align: center">{{getGrade($matiere->note)[1]}}</td>
                             <td style="text-align: center">{{getGrade($matiere->note)[0]}}</td>
 
@@ -127,7 +129,7 @@
                         <td style="text-align: center;">{{$coefficientPondere}}</td>
                         <td style="text-align: center;">
                        	@if($subSnote<>null && $subScoef<>null)
-						 <strong>{{ round(($subSnote/$subScoef)/1.5,3) }} </strong>
+						 <strong>{{ round(($subSnote/$subScoef)/5,3) }} </strong>
 					 @else
 							<strong>0</strong>
 						
@@ -178,7 +180,7 @@
 <!--                            --><?php //$sNote+= ($matiere->note*$matiere->credit);$subSnote+=$matiere->note*$matiere->credit; $sCoef+=$matiere->credit; $subScoef+=$matiere->credit;$TMP++; ?>
                             <?php $sNote+= ($matiere->note);$subSnote+=$matiere->note; $sCoef+=$matiere->credit; $coefficientPondere+=$matiere->credit; $subScoef+=1;$TMP++; ?>
 
-                            @if($matiere->note>=30)
+                            @if($matiere->note>=50)
                                 <?php $TMV++; ?>
                             @endif
                             <td> {{$matiere->id_code}}</td>
@@ -205,7 +207,7 @@
                         <td style="text-align: center;">{{$coefficientPondere}}</td>
                         <td  style="text-align: center;">
 						@if($subSnote<>null && $subScoef<>null)
-						 <strong>{{ round(($subSnote/$subScoef)/1.5,3) }} </strong>
+						 <strong>{{ round(($subSnote/$subScoef)/5,3) }} </strong>
 					 @else
 							<strong>0</strong>
 						
@@ -268,7 +270,7 @@
                             <td style="text-align: center">{{getSemestre($matiere->semestre)}}</td>
                             <td style="text-align: center">{{$matiere->credit}}</td>
                             <!-- <td>{{$matiere->note}}</td>-->
-                            <td style="text-align: center">{{round($matiere->note/1.5,6)}} </td>
+                            <td style="text-align: center">{{round($matiere->note/5,6)}} </td>
                             <td style="text-align: center">{{getGrade($matiere->note)[1]}}</td>
                             <td style="text-align: center">{{getGrade($matiere->note)[0]}}</td>
                             <td style="text-align: center">{{getMention($matiere->note,100)}}</td>
@@ -288,7 +290,7 @@
 						
 						 <td  style="text-align: center;">
 						@if($subSnote<>null && $subScoef<>null)
-						 <strong>{{ round(($subSnote/$subScoef)/1.5,3) }} </strong>
+						 <strong>{{ round(($subSnote/$subScoef)/5,3) }} </strong>
 					 		@else
 							<strong>0</strong>
 						
@@ -345,19 +347,14 @@
                     </thead>
                     <tbody style="text-align: center">
                     <tr>
-                        <?php 
-                        if ($sNote!=null) {
-                         $moy=$sNote/$sCoef ;
-                        }else
-                        $moy=0;
-                       
-                        ?>
+                        <?php $moy=$sNote/$sCoef ?>
                         <td rowspan="2">Moy.Annuelle/<span class="big-traductio">Annual Av.</span></td>
                         <td>/ 100 </td>
                         <td rowspan="2">{{$TMP}}</td>
                         <td rowspan="2">{{$TMV}}</td>
 						 <td>{{round($moy,6)}}</td>
-                        <td rowspan="2">{{round($moy/1.5,6)}}</td>
+                        <td rowspan="2">{{round($moy/25,6)}}</td>
+                       
                         <td rowspan="2">{{getGrade($releve->mgp)[0]}}</td>
                         <td colspan="2">{{getMention($releve->mgp,100)}}</td>
 
@@ -365,7 +362,7 @@
                     </tr>
                     <tr>
                         <td>/ 20</td>
-                        <td>{{round($releve->mgp/1.5,6)}}</td>
+                        <td>{{round($releve->mgp/5,3)}}</td>
                         <td>Decision :</td>
                         <td><strong style="font-size: 13px">{{getDecision(round($releve->mgp,3))}}</strong></td>
                     </tr>
@@ -394,16 +391,15 @@
 
 
             <div class="sign-footer">
+                <p><strong>YAOUNDE Le ..........................</strong></p>
                 <div class="jury">
                     <p><strong class="big-traductio"></strong></p>
                     <P></P>
-                    <p><strong><u>Le Directeur De L’ISH</u></strong></p>
+                    <p class="pull-left" style="text-align:left;"><strong><u>Le Directeur De L’ISH</u></strong></p>
 
                 </div>
                 <div class="dep">
-                    <p></p>
-                    <p><strong>YAOUNDE Le ..........................</strong></p>
-                    <p class="doyen" style="margin-top: 5%"><u><strong>Le Doyen de la FSEG</strong></u></p>
+                    <p class="doyen" style="margin-top: 1%"><u><strong>Le Doyen de la FSEG</strong></u></p>
                 </div>
             </div>
             <div class="releve-fait-le" style="font-size: 10px;display: none">

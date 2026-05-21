@@ -142,7 +142,32 @@
 
         </div>
     </div>
+     <div class="row text-center pad-top">
 
+        <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
+            <div class="div-square">
+                <a href="{{route('index_bourses')}}" >
+                    <i class="fa fa-archive fa-5x"></i>
+                    <h4>{{trans('admin.bourse')}}</h4>
+                </a>
+            </div>
+
+        </div>
+
+          <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
+            <div class="div-square">
+                <a href="{{URL::to('inscriptions/fiches/')}}" >
+                    <i class="fa fa-list-alt fa-5x"></i>
+                    <h4>@lang('admin.fiches')</h4>
+                </a>
+            </div>
+
+
+        </div>
+
+    </div>
+
+<!-- 
     <div class="row text-center pad-top">
           <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">
@@ -195,7 +220,7 @@
             </div>
 
 
-        </div>
+        </div> -->
         
     </div>
 @endsection

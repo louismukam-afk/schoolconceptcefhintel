@@ -33,12 +33,24 @@
                 <legend style="margin-top:20px;margin-bottom:30px;"><strong> {{trans('inscription.eleve')}}</strong></legend>
                 <div class="col-md-8">
                     <fieldset style="padding-left: 40px">
-
-                        <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-8">
+                           <div class="form-group">
                             <label for="nom">{{  trans('inscription.nom')  }} : <span class="required">*</span></label>
                             <input class="form-control" id="nom" name="nom" type="text"  value="{{ old('nom') }}"  autofocus required>
-
                         </div>
+                       </div>
+                       <div class="col-md-4">
+                    <div id="targetOuter">
+                        <div id="targetLayer">
+                            <img src="{{URL::asset('img/avatar.png')}}"  class="icon-choose-image" />
+                        </div>
+                        <div  >
+                            <input name="photo" id="userImage"  type="file" class="inputFile" onChange="showPreview(this);" />
+                        </div>
+                    </div>
+                </div>
+                       </div>
 
                         <div class="row">
                             <div class="col-md-4">
@@ -56,13 +68,13 @@
 
                                 </div>
                             </div>
-                            <!--<div class="col-md-4">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="ne_vers">Né vers :</label>
-                                    <input class="form-control" id="ne_vers" name="ne_vers" type="text"  value="{{ old('ne_vers') }}"  required>
+                                    <input class="form-control" id="ne_vers" name="ne_vers" type="text"  value="{{ old('ne_vers') }}">
 
                                 </div>
-                            </div>-->
+                            </div>
                         </div>
                         <div class="row">
                             <div class="col-md-4">
@@ -82,39 +94,43 @@
 
                                 </div>
                             </div>
-                        </div>
-                        <div class="form-group">
+                            <div class="col-md-4">
+                            <div class="form-group">
                             <label for="quartier">{{  trans('inscription.residence')  }} : <span class="required">*</span></label>
                             <input class="form-control" id="quartier" name="quartier" type="text"  value="{{ old('quartier') }}"  required>
-
-                        </div>
-
-                        <div class="">
-                            <div class="form-group">
-                                <label for="email">{{  trans('inscription.email')  }} : </label>
-                                <input class="form-control" id="email" name="email" type="text"  value="{{ old('email') }}"  >
-
                             </div>
                         </div>
-
-                        <div class="">
+                        </div>
+                        <div class="row">
+                        <div class="col-md-4">
+                        <div class="form-group">
+                                <label for="email">{{  trans('inscription.email')  }} : </label>
+                                <input class="form-control" id="email" name="email" type="text"  value="{{ old('email') }}"  >
+                            </div>
+                         </div>
+                            <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="telephone_wathsapp">{{  trans('inscription.telephone_wathsapp')  }} : </label>
+                                <input class="form-control" id="telephone_wathsapp_eleve" name="telephone_wathsapp_eleve" type="text"  value="{{ old('telephone_wathsapp_eleve') }}"  >
+                            </div>
+                        </div>
+                            <div class="col-md-4">
                             <div class="form-group">
                                 <label for="tel">{{  trans('inscription.tel')  }} : </label>
                                 <input class="form-control" id="tel" name="tel" type="text"  value="{{ old('tel') }}"  >
-
                             </div>
-                        </div>
-
-                        <div class="">
-                            <div class="form-group">
-                                <label for="status_matrimonial">{{  trans('inscription.status_matrimonial')  }} : </label>
-                                <input class="form-control" id="status_matrimonial" name="status_matrimonial" type="text"  value="{{ old('status_matrimonial') }}"  >
-
                             </div>
                         </div>
 
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="status_matrimonial">{{  trans('inscription.status_matrimonial')  }} : </label>
+                                <input class="form-control" id="status_matrimonial" name="status_matrimonial" type="text"  value="{{ old('status_matrimonial') }}"  >
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="region_origine">{{  trans('inscription.region_origine')  }} : </label>
                                     <input class="form-control" id="region_origine" name="region_origine" type="text"  value="{{ old('region_origine') }}"  >
@@ -122,7 +138,7 @@
                                 </div>
 
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="departement_origine">{{  trans('inscription.departement_origine')  }} : </label>
                                     <input class="form-control" id="departement_origine" name="departement_origine" type="text"  value="{{ old('departement_origine') }}"  >
@@ -131,35 +147,51 @@
 
                             </div>
                         </div>
-                        <div>
-                            <div class="form-group">
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                <div class="form-group">
                                 <label for="diplome_preinscription">{{  trans('inscription.diplome_preinscription')  }} : </label>
                                 <input class="form-control" id="diplome_preinscription" name="diplome_preinscription" type="text"  value="{{ old('diplome_preinscription') }}"  >
+                                </div>
+                                </div>
 
+                                <div class="col-md-4">
+                                <div class="form-group">
+                                <label for="serie">{{  trans('inscription.serie')  }} : </label>
+                                <input class="form-control" id="serie" name="serie" type="text"  value="{{ old('serie') }}"  >
+                                </div>
+                                </div>
+                                <div class="col-md-4">
+                                <div class="form-group">
+                                <label for="moyenne_generale">{{  trans('inscription.moyenne_generale')  }} : </label>
+                                <input class="form-control" id="moyenne_generale" step="0.0005" name="moyenne_generale" type="numeric"  value="{{ old('moyenne_generale') }}"  >
+                                </div>
+                                </div>
                             </div>
-
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-4">
+                                <div class="form-group">
+                                <label for="localisation">{{  trans('inscription.localisation')  }} : </label>
+                                <input class="form-control" id="localisation_ecole" name="localisation_ecole" type="text"  value="{{ old('localisation_ecole') }}"  >
+                                </div>
+                                </div>
+                                <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="annee_obtention">{{  trans('inscription.annee_obtention')  }} : </label>
                                     <input class="form-control" id="annee_obtention" name="annee_obtention" type="text"  value="{{ old('annee_obtention') }}"  >
 
                                 </div>
-
-                            </div>
-
-                            <div class="col-md-6">
+                                </div>
+                                <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="pays_obtention">{{  trans('inscription.pays_obtention')  }} : </label>
                                     <input class="form-control" id="pays_obtention" name="pays_obtention" type="text"  value="{{ old('pays_obtention') }}"  >
-
                                 </div>
-
                             </div>
                         </div>
-                        <div>
+                        <div class="row">
+                           <div class="col-md-4">
                             <div class="form-group">
                                 <label for="dernier_etablissement">{{  trans('inscription.dernier_etablissement')  }} : </label>
                                 <input class="form-control" id="dernier_etablissement" name="dernier_etablissement" type="text"  value="{{ old('dernier_etablissement') }}"  >
@@ -168,8 +200,8 @@
 
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
+                       
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="annee_sortie">{{  trans('inscription.annee_sortie')  }} : </label>
                                     <input class="form-control" id="annee_sortie" name="annee_sortie" type="text"  value="{{ old('annee_sortie') }}"  >
@@ -178,7 +210,7 @@
 
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="diplome_obtenu">{{  trans('inscription.diplome_obtenu')  }} : </label>
                                     <input class="form-control" id="diplome_obtenu" name="diplome_obtenu" type="text"  value="{{ old('diplome_obtenu') }}"  >
@@ -220,6 +252,79 @@
                             </div>
 
                         </div>
+                       
+                        <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                    <label for="source_financement">Sources potentielles de financement pour les études : </label>
+                                    <select form="enregistrer_eleve_form" id="source_financement" name="source_financement" class="form-control">
+                                        <option value="bourse" @if(strcmp(old('source_financement'),'bourse')==0) selected @endif>Bourses</option>
+                                        <option value="pret" @if(strcmp(old('source_financement'),'pret')==0) selected @endif>Prêt</option>
+                                        <option value="soutient_familial" @if(strcmp(old('source_financement'),'soutient_familial')==0) selected @endif>Soutient familliale</option>
+                                        <option value="autre" @if(strcmp(old('source_financement'),'autre')==0) selected @endif>Autres</option>
+                                    </select>
+                                </div>
+                                 </div>
+
+                                <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="canal_decouvert">Par quel canal avez-vous connu l'institut supérieur Hintel </label>
+                                    <select form="enregistrer_eleve_form" id="canal_decouvert" name="canal_decouvert" class="form-control">
+                                        <option value="depliant" @if(strcmp(old('canal_decouvert'),'depliant')==0) selected @endif>Dépliant reçus en chemin</option>
+                                        <option value="concour" @if(strcmp(old('canal_decouvert'),'concour')==0) selected @endif>Après un concours</option>
+                                        <option value="college" @if(strcmp(old('canal_decouvert'),'college')==0) selected @endif>Au collège ou lycée</option>
+                                        <option value="google" @if(strcmp(old('canal_decouvert'),'google')==0) selected @endif>Google</option>
+                                        <option value="connaissance" @if(strcmp(old('canal_decouvert'),'connaissance')==0) selected @endif>Connaissance</option>
+                                        <option value="facebook" @if(strcmp(old('canal_decouvert'),'facebook')==0) selected @endif>Facebook</option>
+                                        <option value="plaque" @if(strcmp(old('canal_decouvert'),'plaque')==0) selected @endif>Plaques publicitaires</option>
+                                        <option value="tele" @if(strcmp(old('canal_decouvert'),'tele')==0) selected @endif>Télé (chaines)</option>
+                                        <option value="radio" @if(strcmp(old('canal_decouvert'),'radio')==0) selected @endif>Radio</option>
+                                        <option value="pannaux" @if(strcmp(old('canal_decouvert'),'pannaux')==0) selected @endif>Panneaux vidéo rond-point longkak</option>
+                                        <option value="conseille" @if(strcmp(old('canal_decouvert'),'conseille')==0) selected @endif>Par le suivi d'un conseillé de l'école</option>
+                        
+                                    </select>
+                                    </div>
+                                     </div>
+                                    <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="numero_conseille"> Entrez le numéro de téléphone du conseillé d'orientation qui vous a suivie</label>
+                                        <input class="form-control" id="numero_conseille" name="numero_conseille" type="text"  value="{{ old('numero_conseille') }}"  >
+                                     </div>
+                                     </div>
+                                
+                                </div>
+                                <div class="form-group">
+                                <label for="chaine"> Entrez le nom de la chaine de télévision par lequel vous avez connu l'institut supérieur hintel</label>
+                                <input class="form-control" id="chaine" name="chaine" type="text"  value="{{ old('chaine') }}"  >
+                               </div>
+                               <div class="row">
+                                <legend>Données comportementales </div>
+                                <div class="col-md-4">
+                                <div class="form-group">
+                                <label for="site_internet">Avez-vous déjà visité le site de l'institut supérieur hintel ? </label>
+                                    <select form="enregistrer_eleve_form" id="site_internet" name="site_internet" class="form-control">
+                                        <option value="oui" @if(strcmp(old('site_internet'),'oui')==0) selected @endif>OUI</option>
+                                        <option value="non" @if(strcmp(old('site_internet'),'non')==0) selected @endif>NON</option>
+                                    </select>
+                                 </div>
+                                 </div>
+                                 <div class="col-md-4">
+                                 <div class="form-group">
+                                <label for="abonnement">Etes-vous abonnés à la page facebook ou autre canal de communication ?</label>
+                                    <select form="enregistrer_eleve_form" id="abonnement" name="abonnement" class="form-control">
+                                        <option value="oui" @if(strcmp(old('abonnement'),'oui')==0) selected @endif>OUI</option>
+                                        <option value="non" @if(strcmp(old('abonnement'),'non')==0) selected @endif>NON</option>
+                                    </select>
+                                 </div>
+                                </div>
+                                 <div class="col-md-4">
+                                 <div class="form-group">
+                                        <label for="abonnement_valide"> Si oui laquelle ? </label>
+                                        <input class="form-control" id="abonnement_valide" name="abonnement_valide" type="text"  value="{{ old('abonnement_valide') }}"  >
+                                     </div>
+                                     </div>
+                                 </div>
+
 
 
 
@@ -231,13 +336,6 @@
 
                             </div>
                         </div>
-
-
-                    </fieldset>
-
-
-
-
 
 
 
@@ -275,14 +373,14 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="tel1_pere">Tel1 : </label>
+                                    <label for="tel1_pere">Numéro wathsapp : </label>
                                     <input class="form-control" id="tel1_pere" name="tel1_pere" type="text"  value="{{ old('tel1_pere') }}" >
 
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="tel2_pere">Tel2 : </label>
+                                    <label for="tel2_pere">Autre numéro : </label>
                                     <input class="form-control" id="tel2_pere" name="tel2_pere" type="text"  value="{{ old('tel2_pere') }}"  >
 
                                 </div>
@@ -324,14 +422,14 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="tel1_mere">Tel1 : </label>
+                                    <label for="tel1_mere">Numéro Wathsapp : </label>
                                     <input class="form-control" id="tel1_mere" name="tel1_mere" type="text"  value="{{ old('tel1_mere') }}" >
 
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="tel2_mere">Tel2 : </label>
+                                    <label for="tel2_mere">Autre numéro : </label>
                                     <input class="form-control" id="tel2_mere" name="tel2_mere" type="text"  value="{{ old('tel2_mere') }}"  >
 
                                 </div>
@@ -371,14 +469,14 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="tel1_tuteur">Tel1 : </label>
+                                    <label for="tel1_tuteur">Numero wathsapp : </label>
                                     <input class="form-control" id="tel1_tuteur" name="tel1_tuteur" type="text"  value="{{ old('tel1_tuteur') }}" >
 
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="tel2_tuteur">Tel2 : </label>
+                                    <label for="tel2_tuteur">Autre numero : </label>
                                     <input class="form-control" id="tel2_tuteur" name="tel2_tuteur" type="text"  value="{{ old('tel2_tuteur') }}"  >
 
                                 </div>
@@ -386,16 +484,7 @@
                         </div>
                     </fieldset>
                 </div>
-                <div class="col-md-4">
-                    <div id="targetOuter">
-                        <div id="targetLayer">
-                            <img src="{{URL::asset('img/avatar.png')}}"  class="icon-choose-image" />
-                        </div>
-                        <div  >
-                            <input name="photo" id="userImage"  type="file" class="inputFile" onChange="showPreview(this);" />
-                        </div>
-                    </div>
-                </div>
+               
 
                 <div class="col-md-8">
                     <input class="btn  btn-success form-control" type="submit" value="{{  trans('admin.confirmer')  }}" style="margin-top: 20px">

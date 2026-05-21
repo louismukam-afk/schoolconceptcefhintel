@@ -19,7 +19,7 @@
     GENERAL  STYLES
     =============================================*/
 @page  {
-    size: A4 paysage;
+    size: A4,A3 paysage;
     margin-left: 2mm!important;
     margin-right: 2mm!important;
 }
@@ -33,11 +33,41 @@ table.dataTable thead th,table.dataTable tbody tr,.table.dataTable tbody tr td
     padding: 2px;
     padding-top: 0;
     padding-bottom: 0;
+    border-collapse: collapse !important;
+    border: 3px solid black !important;
 
-    height: 12px;
+    height: 50px !important;
+    /* width: 150px !important; */
+    
+    font-size: 15px !important;
+    /* table-layout: auto !important; */
+
 
 }
+.cc,.tp,.tpe,.total{
+    height: 50px !important;
+    width: 50px !important;
+    font-size: 15px !important;
 
+}
+.nom{
+    height: 50px !important;
+    width: 250px !important;
+    font-size: 15px !important;
+
+}
+.matricule{
+    height: 50px !important;
+    width: 150px !important;
+    font-size: 15px !important;
+
+}
+.numero{
+    height: 50px !important;
+    width: 30px !important;
+    font-size: 15px !important;
+
+}
 table.dataTable thead .classe
 {
     width: 50px;
@@ -67,6 +97,93 @@ table.dataTable thead .classe
     position: absolute;
     bottom: 0;
     right: 0;
+}
+@media print {
+    @page  {
+        size: A4,A3 paysage;
+        margin-top: 2% !important;
+        margin-bottom: 2% !important;
+        margin-left: 2% !important;
+        margin-right: 2% !important;
+    }
+    
+    .wrapper,.navbar-default,.alert,.btn,.big-title,hr,.action,.back-button,.navbar,.navbar-header,.modal,.copy,.back-button,.copy,.dt-buttons,.dataTables_filter,.dataTables_info,.dataTables_paginate,.breadcrumb, .hide-in-print
+    {
+        display: none;
+    }
+    table.dataTable thead th,table.dataTable tbody tr,.table.dataTable tbody tr td
+    {
+        padding: 2px;
+        padding-top: 0;
+        padding-bottom: 0;
+        border-collapse: collapse !important;
+        border: 3px solid black !important;
+    
+        height: 50px !important;
+        /* width: 150px !important; */
+        
+        font-size: 15px !important;
+        /* table-layout: auto !important; */
+    
+    
+    }
+    .cc,.tp,.tpe,.total{
+        height: 50px !important;
+        width: 50px !important;
+        font-size: 15px !important;
+
+    }
+    .nom{
+        height: 50px !important;
+        width: 250px !important;
+        font-size: 15px !important;
+
+    }
+    .matricule{
+        height: 50px !important;
+        width: 150px !important;
+        font-size: 15px !important;
+
+    }
+    .numero{
+        height: 50px !important;
+        width: 30px !important;
+        font-size: 15px !important;
+
+    }
+    
+    table.dataTable thead .classe
+    {
+        width: 50px;
+    }
+    
+    .caption
+    {
+        padding-bottom: 30px;
+    }
+    
+    
+    
+    .list-cont
+    {
+        font-size: 11px;
+    }
+    .table tbody tr,.table tbody tr td{
+        padding-top: 0;
+        padding-bottom: 0;
+        height: 12px;
+    
+    }
+    
+    .copy
+    {
+        font-size: 10px;
+        position: absolute;
+        bottom: 0;
+        right: 0;
+    }
+
+    
 }
 
 

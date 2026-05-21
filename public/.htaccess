@@ -2,18 +2,15 @@
     <IfModule mod_negotiation.c>
         Options -MultiViews
     </IfModule>
-    <IfModule mod_php5.c>
-php_value max_execution_time 90000
-</IfModule>
-
 
     RewriteEngine On
 
     # Redirect Trailing Slashes...
     RewriteRule ^(.*)/$ /$1 [L,R=301]
-   
+
     # Handle Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+	php_value max_execution_time 9000
 </IfModule>

@@ -32,8 +32,7 @@
                             <span class="input-group-addon"> {{trans('inscription.devise')}}</span>
                         </div>
                     </div>
-
-                    <div class="form-group">
+                     <div class="form-group">
                         <label for="motif">{{trans('inscription.motif')}} : </label>
                             <input type="text" name="motif" id="motif" placeholder="EX: 1ère tranche" class="form-control" required value="{{old('motif')}}">
 
@@ -58,8 +57,8 @@
                         <input type="text" name="ref_versement"  class="form-control"  value="{{old('ref_versement')}}">
 
                     </div>
-                    <input type="submit" class="btn btn-success form-control" value="{{trans('admin.confirmer')}}" >
-                </div>
+                                        <input type="submit" class="btn btn-success form-control" value="{{trans('admin.confirmer')}}" >
+
             </form>
 
         </div>

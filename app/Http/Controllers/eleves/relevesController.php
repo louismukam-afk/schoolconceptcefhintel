@@ -5,6 +5,7 @@ use gesecole\groupeMatieres;
 use gesecole\Http\Requests;
 use gesecole\Http\Controllers\Controller;
 use gesecole\NNiveau;
+use gesecole\Session_exam;
 use Illuminate\Support\Facades\Session;
 use gesecole\parametres;
 use gesecole\classe;
@@ -67,7 +68,320 @@ class relevesController extends Controller {
 	 *
 	 * @return Response
 	 */
-	public function create(Request $request)
+
+    public function create(Request $request)
+    {
+        $this->validate($request, [
+            "cycle" => "required|numeric",
+            "nniveau" => "required|numeric",
+            "id" => "required|numeric"
+        ]);
+
+        $id_classe = $request->input('id');
+        $id_cycle = $request->input('cycle');
+        $nniveau = $request->input('nniveau');
+
+        $values = ['titre' => trans('admin.releve_notes')];
+
+        // 1. Récupérer les élèves inscrits dans cette classe, cycle et niveau
+
+// 1. Récupérer les élèves inscrits dans cette classe, cycle et niveau
+        $eleves = DB::table('eleve as e')
+            ->join('inscription as i', 'e.id', '=', 'i.id_eleve')
+            ->where('i.annee_scolaire', session('year'))
+            ->where('i.id_classe', $id_classe)
+            ->where('i.id_cycle', $id_cycle)
+            ->where('i.id_nniveau', $nniveau)
+            ->orderBy('e.nom')
+            ->orderBy('e.prenom')
+            ->select('e.*')
+            ->get();
+        $id_eleves = [];
+        foreach ($eleves as $eleve) {
+            $id_eleves[] = $eleve->id; // récupère l'ID de l'élève
+            // Tu peux maintenant utiliser $id_eleve pour tes requêtes de notes
+        }
+
+//        $id_eleves = array_column($eleves, 'id');
+// 2. Récupérer les matières de cette classe/niveau/cycle avec session examen configurée
+        $matieres = DB::table('classe_matiere as cm')
+            ->join('matiere as m', 'cm.id_matiere', '=', 'm.id')
+            ->join('session_exams as se', function($join){
+                $join->on('cm.id', '=', 'se.id_classe_matiere')
+                    ->where('se.annee_academique', '=', session('year'));
+            })
+            ->where('cm.id_classe', $id_classe)
+            ->where('cm.id_cycle', $id_cycle)
+            ->where('cm.id_nniveau', $nniveau)
+            ->select([
+                'm.*',
+                'cm.id as id_classe_matiere',
+                'cm.coef',
+                'cm.semestre',
+                'cm.type',
+                'cm.id_code',
+                'se.id as session_id',
+                'se.cc1', 'se.cc2', 'se.sn1', 'se.sn2', 'se.ratrappage1', 'se.ratrappage2'
+            ])
+            ->get();
+
+
+
+//
+
+        // 2. Récupérer les matières avec session d’examen configurée
+
+
+        // 3. Récupérer toutes les notes de ces élèves pour les séquences CC, SN et Rattrapage
+        $sequences = [
+            'cc' => [1,2],
+            'sn' => [3,4],
+            'rattrap' => [5,6]
+        ];
+        $matiere_ids = [];
+        foreach ($matieres as $matiere) {
+            $matiere_ids[] = $matiere->id;
+        }
+        $notes_cc = note::whereIn('id_eleve', $id_eleves)
+            ->whereIn('sequence', $sequences['cc'])
+            ->whereIn('id_matiere', $matiere_ids)
+            ->where('annee_scolaire', session('year'))
+            ->get();
+
+
+
+        $notes_sn = note::whereIn('id_eleve', $id_eleves)
+            ->whereIn('sequence', $sequences['sn'])
+            ->whereIn('id_matiere', $matiere_ids)
+            ->where('annee_scolaire', session('year'))
+            ->get();
+
+        $notes_rattrap = note::whereIn('id_eleve', $id_eleves)
+            ->whereIn('sequence', $sequences['rattrap'])
+            ->whereIn('id_matiere', $matiere_ids)
+            ->where('annee_scolaire', session('year'))
+            ->get();
+
+        // 4. Calcul des relevés pour chaque élève
+        $proces_v = [];
+
+        foreach($eleves as $eleve) {
+            $sNote = 0;
+            $eleve_matieres = [];
+
+            foreach($matieres as $matiere) {
+                // Récupérer les notes pour chaque séquence
+                $note_cc1 = $notes_cc->where('id_eleve', $eleve->id)->where('id_matiere', $matiere->id)->where('sequence', 1)->first();
+                $note_cc2 = $notes_cc->where('id_eleve', $eleve->id)->where('id_matiere', $matiere->id)->where('sequence', 2)->first();
+                $note_sn1 = $notes_sn->where('id_eleve', $eleve->id)->where('id_matiere', $matiere->id)->where('sequence', 3)->first();
+                $note_sn2 = $notes_sn->where('id_eleve', $eleve->id)->where('id_matiere', $matiere->id)->where('sequence', 4)->first();
+                $note_r1 = $notes_rattrap->where('id_eleve', $eleve->id)->where('id_matiere', $matiere->id)->where('sequence', 5)->first();
+                $note_r2 = $notes_rattrap->where('id_eleve', $eleve->id)->where('id_matiere', $matiere->id)->where('sequence', 6)->first();
+
+                // Calcul des notes semestrielles avec rattrapage
+                $note1 = (isset($note_cc1->note) ? $note_cc1->note : 0) + (isset($note_sn1->note) ? $note_sn1->note : 0);
+                if($note_r1 && $note1 < 50) {
+                    $note1 = (isset($note_cc1->note) ? $note_cc1->note : 0) + $note_r1->note;
+                }
+
+                $note2 = (isset($note_cc2->note) ? $note_cc2->note : 0) + (isset($note_sn2->note) ? $note_sn2->note : 0);
+                if($note_r2 && $note2 < 50) {
+                    $note2 = (isset($note_cc2->note) ? $note_cc2->note : 0) + $note_r2->note;
+                }
+
+// Note finale annuelle
+                if(is_numeric($note1) && is_numeric($note2)) {
+                    $noteFinal = ($note1 + $note2)/2;
+                } elseif(is_numeric($note1)) {
+                    $noteFinal = $note1;
+                } else {
+                    $noteFinal = $note2;
+                }
+
+
+                $sNote += $noteFinal * $matiere->coef;
+
+                $eleve_matieres[] = (object)[
+                    'id' => $matiere->id,
+                    'altName' => $matiere->nom,
+                    'note' => $noteFinal,
+                    'credit' => $matiere->coef,
+                    'semestre' => $matiere->semestre,
+                    'type' => $matiere->type,
+                    'id_code' => $matiere->id_code
+                ];
+            }
+            // $eleve_matieres contient les objets avec 'note' pour chaque matière
+            $total_notes = 0;
+            $nb_matieres = count($eleve_matieres);
+
+           /* foreach ($eleve_matieres as $matiere) {
+                $total_notes += is_numeric($matiere->note) ? $matiere->note : 0;
+            }
+
+            $moyenne_generale = $nb_matieres > 0 ? $total_notes / $nb_matieres : 0;*/
+
+            $sCoefTotal = array_sum(array_column($matieres, 'coef'));
+
+             $moyenne_generale = $sCoefTotal ? $sNote / $sCoefTotal : 0;
+
+            $proces_v[] = (object)[
+                'eleve' => $eleve,
+                'matieres' => $eleve_matieres,
+                'moyenne' => $moyenne_generale
+            ];
+        }
+
+        // 5. Préparer les valeurs pour la vue
+        $classe = Classe::find($id_classe);
+        $values['eleves'] = $eleves;
+        $values['PV'] = $proces_v;
+        $values['matieres'] = $matieres;
+        $values['nb_matieres'] = count($matieres);
+//        $values['nb_matieres'] = $matieres->count();
+        $values['classe'] = $classe;
+        $values['cycle'] = Cycle::find($id_cycle);
+        $values['nniveau'] = NNiveau::find($nniveau);
+        $values['niveau'] = Niveau::find($classe->id_niveau);
+
+        return view('eleves/print_releves', $values);
+    }
+
+    public function createko(Request $request)
+    {
+        // Validation
+        $this->validate($request, [
+            "cycle" => "required|numeric",
+            "nniveau" => "required|numeric",
+            "id" => "required|numeric"
+        ]);
+
+        $id = $request->input('id');
+        $id_cycle = $request->input('cycle');
+        $nniveau = $request->input('nniveau');
+
+        // Récupération des élèves inscrits
+        $eleves = DB::table('eleve as e')
+            ->join('inscription as i', function($join) use ($id, $id_cycle, $nniveau) {
+                $join->on('i.id_eleve', '=', 'e.id')
+                    ->where('i.annee_scolaire', '=', session('year'))
+                    ->where('i.id_classe', '=', $id)
+                    ->where('i.id_cycle', '=', $id_cycle)
+                    ->where('i.id_nniveau', '=', $nniveau);
+            })
+            ->orderBy('e.nom')
+            ->orderBy('e.prenom')
+            ->get();
+
+        $id_eleves = array_column($eleves, 'id');
+
+//        $id_eleves = collect($eleves)->pluck('id')->toArray();
+
+        // Récupération des matières du classe-matière
+        $cm = ClasseMatiere::where('id_classe', $id)
+            ->where('id_nniveau', $nniveau)
+            ->where('id_cycle', $id_cycle)
+            ->get();
+
+        $sCoefTotal = $cm->sum('coef');
+//        $matiere_list = $cm->pluck('id_matiere')->toArray();
+        $matiere_list = [];
+        foreach ($cm as $classeMatiere) {
+            $matiere_list[] = $classeMatiere->id_matiere;
+        }
+        $matieres = Matiere::whereIn('matiere.id', $matiere_list)  // <- prefixer ici
+        ->join('classe_matiere', 'matiere.id', '=', 'classe_matiere.id_matiere')
+            ->where('classe_matiere.id_classe', $id)
+            ->where('classe_matiere.id_nniveau', $nniveau)
+            ->where('classe_matiere.id_cycle', $id_cycle)
+            ->select([
+                'matiere.*',
+                'classe_matiere.coef',
+                'classe_matiere.id AS id_classe_matiere'
+            ])
+            ->get();
+
+
+        $proces_v = [];
+
+        foreach($eleves as $eleve){
+            $sNote = 0;
+            $eleve_matieres = [];
+
+            foreach($matieres as $matiere){
+                // Récupération de la session examen pour cet élève et cette matière
+                $session = Session_exam::where('id_matiere', $matiere->id)
+                    ->where('id_classe_matiere', $matiere->id_classe_matiere)
+                    ->where('id_eleve', $eleve->id)
+                    ->where('annee_academique', session('year'))
+                    ->first();
+
+                // Compatibilité PHP < 7 (pas de ??)
+                $cc1 = isset($session->cc1) ? $session->cc1 : 0;
+                $sn1 = isset($session->sn1) ? $session->sn1 : 0;
+                $cc2 = isset($session->cc2) ? $session->cc2 : 0;
+                $sn2 = isset($session->sn2) ? $session->sn2 : 0;
+                $rattrap1 = isset($session->ratrappage1) ? $session->ratrappage1 : 0;
+                $rattrap2 = isset($session->ratrappage2) ? $session->ratrappage2 : 0;
+
+                $note1 = $cc1 + $sn1;
+                $note2 = $cc2 + $sn2;
+
+                if($rattrap1 > 0 && $note1 < 50){
+                    $note1 = $cc1 + $rattrap1;
+                }
+                if($rattrap2 > 0 && $note2 < 50){
+                    $note2 = $cc2 + $rattrap2;
+                }
+
+                // Calcul de la note finale
+                if(is_numeric($note1) && is_numeric($note2)){
+                    $noteFinal = ($note1 + $note2) / 2;
+                } elseif(!is_numeric($note1)){
+                    $noteFinal = $note2;
+                } else {
+                    $noteFinal = $note1;
+                }
+
+                $sNote += $noteFinal * $matiere->coef;
+
+                $eleve_matieres[] = (object)[
+                    'id' => $matiere->id,
+                    'altName' => $matiere->nom,
+                    'note' => $noteFinal,
+                    'credit' => $matiere->coef,
+                    'semestre' => $matiere->semestre,
+                    'type' => $matiere->type,
+                    'id_code' => $matiere->id_code
+                ];
+            }
+
+            $moyenne_generale = $sCoefTotal ? $sNote / $sCoefTotal : 0;
+
+            $proces_v[] = (object)[
+                'eleve' => $eleve,
+                'matieres' => $eleve_matieres,
+                'moyenne' => $moyenne_generale
+            ];
+        }
+
+        $classe = Classe::find($id);
+
+        return view('eleves.print_releves', [
+            'eleves' => $eleves,
+            'PV' => $proces_v,
+            'matieres' => $matieres,
+            'nb_matieres' => count($matieres),
+            'classe' => $classe,
+            'cycle' => Cycle::find($id_cycle),
+            'nniveau' => NNiveau::find($nniveau),
+            'niveau' => Niveau::find($classe->id_niveau)
+        ]);
+    }
+
+
+
+    public function create1(Request $request)
 	{
 	    $id=$request->input('id');
 	    $this->validate($request,[

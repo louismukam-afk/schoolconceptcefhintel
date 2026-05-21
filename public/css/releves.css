@@ -20,7 +20,7 @@
     =============================================*/
 
 @page  {
-    size: A4 portrait;
+    size: A4, A3 portrait;
     margin-top: 2%;
     margin-bottom: 2%;
     margin-left: 2mm!important;
@@ -157,7 +157,7 @@ table{
         margin-bottom: 2%;
         margin-left: 2%;
         margin-right: 2%;
-        size: A4 portrait;
+        size: A4,A3 portrait;
     }
 
     .wrapper,.navbar-default,.alert,.btn,.big-title,hr,.action,.back-button,.breadcrumb

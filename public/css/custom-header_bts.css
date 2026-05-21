@@ -1,3 +1,4 @@
+
 /*=============================================================
     Authour URI: www.binarycart.com
     License: Commons Attribution 3.0
@@ -86,7 +87,7 @@
     width: 30mm;
     height: 20mm;
     position: absolute;
-    background: url('../img/fop.png') !important;
+    background: url('../img/sup.jpg') !important;
 
     background-size: contain !important;
     background-repeat: no-repeat !important;
@@ -167,7 +168,7 @@
         width: 30mm;
         height: 20mm;
         position: absolute;
-        background: url('../img/fop.png') !important;
+        background: url('../img/sup.jpg') !important;
 
         background-size: contain !important;
         background-repeat: no-repeat !important;
@@ -215,7 +216,7 @@
 
     }
     .titre-ecole{
-        margin-top: 5% !important;
+        margin-top: 2% !important;
         text-align: center !important;
         font-size: large;
     }
@@ -226,7 +227,7 @@
 
     }
     .footer{
-        margin-top: 900px;
+        margin-top: 950px;
         text-align: center !important;
         position: absolute !important;
     }

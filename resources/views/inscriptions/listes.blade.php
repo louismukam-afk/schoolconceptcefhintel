@@ -19,9 +19,6 @@
         </div>
     @endif
     @include('perso.header')
-
-
-
     <div class="list-cont">
         <h2 style="font-size: 22px;text-align: center">{{  $titre_liste  }}</h2>
 
@@ -32,24 +29,19 @@
         <th>{{  trans('admin.nom')  }}</th>
         <th>Date de Naissance</th>
         <th>{{  trans('inscription.lieu_naiss') }}</th>
-        <th>Contacts étudiants</th>
-       {{-- <th>date inscription</th>
-        <th>tel</th>--}}
-        <th>Numéro téléphone Parents</th>
+       <th>pays d'origine</th>
+	   <th>région d'origine</th>
+	    <th  class="sexe">{{  trans('inscription.sexe')  }}</th>
+	  <th>Contacts étudiants</th>
+		<th>email</th>
         <th>Diplome préinscription</th>
-         <th>annee obtention</th>
-        <th>Dernier établissement fréquenté</th>
-        <th>Date inscription</th>
-         <th>region origine</th>
-        <th>nationalité</th>
-        
-        <th  class="sexe">{{  trans('inscription.sexe')  }}</th>
+		<th>Annee obtention</td>
+        <th>Numéro téléphone wathsapp de l'étudiant</th>
         @if(isset($show_classe))<th class="classe">@lang('admin.classe')</th>@endif
         @if(isset($show_classe))<th>@lang('admin.nniveau')</th>@endif
         @if(isset($show_montant))<th>@lang('admin.montant')</th> <?php $sumAmount = 0 ?>@endif
         @if(isset($type) && $type != 1)<th>{{trans('inscription.reste')}}</th>@endif
         <th class="action"></th>
-
         </thead>
         <tbody>
         <?php $i=1; $elevesStringArray = ""; $sumReste = 0?>
@@ -67,31 +59,23 @@
                     <div style="color: green">{{ isset($e->montant_bourse) ? ('(' . trans('admin.bourse') . ': ' . $e->montant_bourse . ')') : '' }}</div>
 
                 </td>
-                <td>{{(new DateTime($e->date_naiss))->format('d-m-Y')}}</td>
+                <td>{{(new DateTime($e->date_naiss))->format('d/m/y')}}</td>
+				{{--<td>{{$e->date_naiss}}</td>--}}
                 <td>{{$e->lieu_naiss}}</td>
+				<td>{{$e->nationalite}}</td>
+				<td>{{$e->region_origine}}</td>
+				 <td style="width: 25px">{{$e->sexe}}</td>
                 <td>{{$e->tel}}</td>
-                <td>
-                    @foreach($parents as $n)
-                        @if($n->id_eleve == $e->id)
-                            {{ $n->tel1 }}
-                            <?php break; ?>
-                        @endif
-                    @endforeach
-                </td>
+				 <td>{{$e->email}}</td>
                 <td>{{$e->diplome_preinscription}}</td>
-                <td>{{$e->annee_obtention}}</td>
-                <td>{{$e->dernier_etablissement}}</td>
-                <td>{{$e->date_inscription}}</td>
-                  <td>{{$e->region_origine}}</td>
-                  <td>{{$e->nationalite}}</td>
-                <td style="width: 25px">{{$e->sexe}}</td>
+				<td>{{$e->annee_obtention}}</td>
+                <td>{{$e->telephone_wathsapp_eleve}}</td>
                 @if(isset($show_classe))<td>{{$e->code_classe}}</td>@endif
                 @if(isset($show_classe))<td>{{$e->nniveau}}</td>@endif
                  @if(isset($show_montant))<td>{{$e->montant}}</td> <?php $sumAmount += $e->montant ?>@endif
 
                 @if(isset($type) && $type != 1)<td>
                     {{ $e->reste - (isset($e->montant_bourse) && isset($last_installment) ? $e->montant_bourse : 0) }}
-                    <!--<div style="color: green">{{ isset($e->montant_bourse) ? ('(-' . $e->montant_bourse . ')') : '' }}</div>-->
                     <?php $sumReste += $e->reste - (isset($e->montant_bourse) && isset($last_installment) ? $e->montant_bourse : 0)?>
                 </td>
                 @endif

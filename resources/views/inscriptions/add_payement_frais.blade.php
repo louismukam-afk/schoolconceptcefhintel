@@ -28,12 +28,12 @@
 
                 <div class="col-md-6">
                     
-                    <div class="form-group">
+                     <div class="form-group">
                         <label for="frais">@lang('admin.fee_type')</label>
                             <select name="type"  class="form-control" id="typeSelect" form="add_inscription_form" onchange="changeTypeAction()" style="font-size:20px; height: 50px; text-align: center; border:solid orange 2px" required="required">
                                 <option value=""> -- @lang('admin.selectionner') -- </option>
                                 @foreach($frais as $f)
-                                    <option value="{{$f->id}}" montant="{{$f->montant}}">{{$f->nom}}</option>
+                                    <option value="{{$f->id}}" montant="{{$f->montant}}" type="{{ $f->type }}">{{$f->nom}}</option>
                                 @endforeach
                             </select>
                     </div>

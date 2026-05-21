@@ -84,11 +84,24 @@
                        <div class="details">
                            <div class="col-md-12"><h4 class="grey-text">Details</h4></div>
                            <div class="col-md-6"><span>@if(isset($frais)) Total à payer @else Total pension @endif :</span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total.' '.trans('inscription.devise')}}</span></strong></div>
+                           
                            <div class="col-md-12 traduction">@if(isset($frais)) Total expected @else Total school fees @endif</div>
+                            @if (isset($montant_bourse))
+                                <div class="col-md-6"><span>Bourse : </span><strong>{{$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
+                                <div class="col-md-12 traduction">Scholarship grant : </div>
+
+                               <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde+$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
+                               <div class="col-md-12 traduction">Cash balance : </div>
+                               <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':($total-$solde)-$montant_bourse.' '.trans('inscription.devise')}}</span></strong></div>
+                               <div class="col-md-12 traduction">Left to pay</div>
+
+                           @else
+
                            <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde.' '.trans('inscription.devise')}}</strong></div>
                            <div class="col-md-12 traduction">Cash balance : </div>
                            <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total-$solde.' '.trans('inscription.devise')}}</span></strong></div>
                            <div class="col-md-12 traduction">Left to pay</div>
+                           @endif
                        </div>
                         <br>
                         <div class="col-md-6">
@@ -103,8 +116,9 @@
                     <p class="col-md-6"><strong>DATE :</strong> {{$payement->date_payement}}</p>
                 </div>
                 <div class="row" style="padding-left:20mm">
-                    <p class="col-md-6" style="padding-top:5mm"><strong>SIGNATURE</strong></p>
-                    <p class="col-md-6 visa"><strong>Caissier <span class="traduction"> Cashier</span></strong></p>
+                    <p class="col-md-4" style="padding-top:5mm"><strong>SIGNATURE</strong></p>
+                    <p class="col-md-4 visa"><strong>Caissier <span class="traduction"> Cashier</span></strong></p>
+                    <p class="col-md-4 visa"><strong>Nom de la caissier(e)  <span class="traduction"> {{$user}}</strong></p>
                 </div>
 
 
@@ -175,11 +189,24 @@
                         <div class="details">
                             <div class="col-md-12"><h4 class="grey-text">Details</h4></div>
                             <div class="col-md-6"><span>@if(isset($frais)) Total à payer @else Total pension @endif :</span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total.' '.trans('inscription.devise')}}</span></strong></div>
+
                             <div class="col-md-12 traduction">@if(isset($frais)) Total expected @else Total school fees @endif</div>
-                            <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde.' '.trans('inscription.devise')}}</strong></div>
-                            <div class="col-md-12 traduction">Cash balance : </div>
-                            <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total-$solde.' '.trans('inscription.devise')}}</span></strong></div>
-                            <div class="col-md-12 traduction">Left to pay</div>
+                            @if (isset($montant_bourse))
+                                <div class="col-md-6"><span>Bourse : </span><strong>{{$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
+                                <div class="col-md-12 traduction">Scholarship grant : </div>
+
+                                <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde+$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
+                                <div class="col-md-12 traduction">Cash balance : </div>
+                                <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':($total-$solde)-$montant_bourse.' '.trans('inscription.devise')}}</span></strong></div>
+                                <div class="col-md-12 traduction">Left to pay</div>
+
+                            @else
+
+                                <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde.' '.trans('inscription.devise')}}</strong></div>
+                                <div class="col-md-12 traduction">Cash balance : </div>
+                                <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total-$solde.' '.trans('inscription.devise')}}</span></strong></div>
+                                <div class="col-md-12 traduction">Left to pay</div>
+                            @endif
                         </div>
                         <br>
                         <div class="col-md-6">

@@ -4,7 +4,7 @@
     <?php $standartLimite=5;
     $current_matiere=0;
     $current_note=0;
-	 $admis=0;
+     $admis=0;
     $echec=0;
     ?>
     <style media="screen">
@@ -233,7 +233,7 @@
 
                 </tr>
             @endforeach
-			  <tr style="font-size: 13px">
+              <tr style="font-size: 13px">
                 <td></td>
                 <td></td>
                 <td><b>%  validation</b></td>
@@ -365,8 +365,8 @@
                                 <?php break; ?>
                             @endif
                             <th>CC/30</th>
-							<th>RAT/70</th>
-							<th>Total/100  </th>
+                            <th>RAT/70</th>
+                            <th>Total/100  </th>
                             <?php $j0++;
                             $current_matiere0=$j0;
                             ?>
@@ -460,7 +460,7 @@
 
                     </tr>
                 @endforeach
-				   <tr>
+                   <tr>
                     <?php $j=$current_note;$limite=$current_note+$standartLimite;$k=0; ?>
                     @foreach($matieres as $m)
                         @if($k>=$current_note)
