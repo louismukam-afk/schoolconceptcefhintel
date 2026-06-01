@@ -3,6 +3,7 @@
 use Closure;
 use gesecole\OperationLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class OperationLogMiddleware
 {
@@ -23,7 +24,7 @@ class OperationLogMiddleware
             $routeAction = $request->route()->getAction();
             $user = Auth::user();
 
-            OperationLog::create([
+            $data = [
                 'id_user' => $user ? $user->id : null,
                 'user_name' => $user ? $user->fullname : null,
                 'operation_type' => $this->detectOperationType($request, $routeAction),
@@ -35,7 +36,13 @@ class OperationLogMiddleware
                 'status_code' => method_exists($response, 'getStatusCode') ? $response->getStatusCode() : null,
                 'ip_address' => $request->ip(),
                 'details' => json_encode($this->filteredInput($request)),
-            ]);
+            ];
+
+            if (Schema::hasColumn('operation_logs', 'request_url')) {
+                $data['request_url'] = $request->path();
+            }
+
+            OperationLog::create($data);
         } catch (\Exception $e) {
             // Le journal ne doit jamais bloquer l'operation utilisateur.
         }

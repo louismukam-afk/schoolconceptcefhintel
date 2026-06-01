@@ -277,6 +277,7 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/inscriptions/selection-listes','inscriptions\listesController@index');
                 Route::get('/inscriptions/listes/show',['as'=>'show_sco_liste','uses'=>'inscriptions\listesController@show']);
                 Route::get('/inscriptions/listes/showParents',['as'=>'show_parents_liste','uses'=>'inscriptions\listesController@showParents']);
+                Route::get('/inscriptions/remise/liste/',['as'=>'show_remise_liste','uses'=>'inscriptions\listesController@listeRemise']);
                 Route::get('/inscriptions/listes/frais/show', ['as'=>'show_frais_liste','uses'=>'inscriptions\listesController@showFrais']);
                 Route::get('/inscriptions/listes/bourses/show', ['as'=>'show_bourses_liste','uses'=>'inscriptions\listesController@showBourses']);
                 Route::get('/inscriptions/listes/acces/show', ['as'=>'show_acces_liste','uses'=>'inscriptions\listesController@liste_acces']);
@@ -630,6 +631,8 @@ Route::group(['middleware'=>'auth'],function (){
 
                 // fiche individualisée
 
+                Route::post('/eleves/notes/fiche_note_cc/{id}/generate','eleves\noteController@generateFicheIndividualisee');
+                Route::get('/eleves/notes/fiche/generation/{id}/print','eleves\noteController@printSavedFicheIndividualisee');
                 Route::any('/eleves/notes/fiche_note_cc/{id}','eleves\noteController@fiche_note_cc');
 
 

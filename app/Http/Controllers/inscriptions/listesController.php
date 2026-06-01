@@ -109,12 +109,16 @@ class listesController extends Controller {
             if ($id == 0) {
                 $values['titre'] = trans('inscription.listes');
 
-                $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,e.id, e.nom ,e.prenom,e.date_naiss,e.diplome_preinscription,e.lieu_naiss,e.sexe,inscription.date_inscription,c.nom as nom_classe,c.code as code_classe,nn.nom as nniveau FROM eleve e,inscription,classe c,n_niveaus nn WHERE e.id=inscription.id_eleve and annee_scolaire=? and inscription.id_classe=c.id  and inscription.desinscrire=0 and inscription.id_nniveau=nn.id ORDER BY code_classe,nom,prenom ', [session('year')]);
+                if($nniveau) {
+                    $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,e.id, e.nom ,e.prenom,e.date_naiss,e.diplome_preinscription,e.lieu_naiss,e.sexe,inscription.date_inscription,c.nom as nom_classe,c.code as code_classe,nn.nom as nniveau FROM eleve e,inscription,classe c,n_niveaus nn WHERE e.id=inscription.id_eleve and annee_scolaire=? and inscription.id_classe=c.id  and inscription.desinscrire=0 and inscription.id_nniveau=nn.id AND inscription.id_cycle=? AND inscription.id_nniveau=? ORDER BY code_classe,nom,prenom ', [session('year'), $cycle, $nniveau]);
+                } else {
+                    $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,e.id, e.nom ,e.prenom,e.date_naiss,e.diplome_preinscription,e.lieu_naiss,e.sexe,inscription.date_inscription,c.nom as nom_classe,c.code as code_classe,nn.nom as nniveau FROM eleve e,inscription,classe c,n_niveaus nn WHERE e.id=inscription.id_eleve and annee_scolaire=? and inscription.id_classe=c.id  and inscription.desinscrire=0 and inscription.id_nniveau=nn.id ORDER BY code_classe,nom,prenom ', [session('year')]);
+                }
                 $p=parents::all();
                 $values['parents']=$p;
                 $values['eleves'] = $e;
                 $values['show_classe'] = true;
-                $values['titre_liste'] = trans('inscription.all_eleves');
+                $values['titre_liste'] = $nniveau ? (trans('inscription.all_eleves') . ' - ' . NNiveau::find($nniveau)->nom) : trans('inscription.all_eleves');
                 return view('inscriptions.listes', $values);
             } else {
                 $values['titre'] = trans('inscription.listes');
@@ -203,11 +207,16 @@ class listesController extends Controller {
             if ($id == 0) {
                 $values['titre'] = trans('inscription.listes');
 
-                $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,inscription.type_scolarite,inscription.date_inscription,e.id, e.nom ,e.prenom,e.date_naiss,e.lieu_naiss,e.diplome_preinscription,e.sexe,c.nom as nom_classe,c.code as code_classe,sol.solde,' . $tranche . ' AS tranche ,(' . $tranches . ' - sol.solde) AS reste, nn.nom as nniveau, b.montant as montant_bourse FROM n_niveaus nn, eleve e LEFT JOIN bourses as b ON (e.id = b.id_eleve AND b.annee_scolaire = ?),inscription,classe c,niveau n,scolarite s, (SELECT SUM(CASE WHEN p.type = 0 AND p.id_inscription=0 THEN p.montant ELSE 0 END) as solde,e.id FROM eleve e LEFT JOIN payement p ON p.id_eleve=e.id  WHERE  annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve   and inscription.desinscrire=0 and inscription.annee_scolaire=? and inscription.id_classe=c.id AND sol.id=e.id AND c.id_niveau=n.id AND  s.id_niveau=n.id AND s.id_cycle=inscription.id_cycle AND inscription.type_scolarite=s.type_scolarite AND (sol.solde ' . $boursesQueryPart . ' - ' . $tranches . ')'.$opComp.'0 AND inscription.id_nniveau=nn.id ORDER BY code_classe,nom,prenom', [session('year'), session('year'), session('year')]);
+                $niveauFilter = $nniveau ? ' AND inscription.id_nniveau=?' : '';
+                $params = [session('year'), session('year'), session('year')];
+                if($nniveau) {
+                    $params[] = $nniveau;
+                }
+                $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,inscription.type_scolarite,inscription.date_inscription,e.id, e.nom ,e.prenom,e.date_naiss,e.lieu_naiss,e.diplome_preinscription,e.sexe,c.nom as nom_classe,c.code as code_classe,sol.solde,' . $tranche . ' AS tranche ,(' . $tranches . ' - sol.solde) AS reste, nn.nom as nniveau, b.montant as montant_bourse FROM n_niveaus nn, eleve e LEFT JOIN bourses as b ON (e.id = b.id_eleve AND b.annee_scolaire = ?),inscription,classe c,niveau n,scolarite s, (SELECT SUM(CASE WHEN p.type = 0 AND p.id_inscription=0 THEN p.montant ELSE 0 END) as solde,e.id FROM eleve e LEFT JOIN payement p ON p.id_eleve=e.id  WHERE  annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve   and inscription.desinscrire=0 and inscription.annee_scolaire=? and inscription.id_classe=c.id AND sol.id=e.id AND c.id_niveau=n.id AND  s.id_niveau=n.id AND s.id_cycle=inscription.id_cycle AND inscription.type_scolarite=s.type_scolarite AND (sol.solde ' . $boursesQueryPart . ' - ' . $tranches . ')'.$opComp.'0 AND inscription.id_nniveau=nn.id' . $niveauFilter . ' ORDER BY code_classe,nom,prenom', $params);
                 $p=parents::all();
                 $values['parents']=$p;
                 $values['eleves'] = $e;
-                $values['titre_liste'] = $t0.' - '.trans('inscription.all_eleves');
+                $values['titre_liste'] = $t0.' - '.($nniveau ? NNiveau::find($nniveau)->nom : trans('inscription.all_eleves'));
                 if($type != null) {
                     $values['type']=$type;
                 }
@@ -263,12 +272,16 @@ class listesController extends Controller {
             if ($id == 0) {
                 $values['titre'] = trans('inscription.listes');
 
-                $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.moyenne_generale,e.serie,e.localisation_ecole,e.source_financement,e.canal_decouvert,e.site_internet,e.abonnement,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,e.id, e.nom ,e.prenom,e.date_naiss,e.diplome_preinscription,e.lieu_naiss,e.sexe,inscription.date_inscription,c.nom as nom_classe,c.code as code_classe,nn.nom as nniveau FROM eleve e,inscription,classe c,n_niveaus nn WHERE e.id=inscription.id_eleve and annee_scolaire=? and inscription.desinscrire=0 and inscription.id_classe=c.id and inscription.id_nniveau=nn.id ORDER BY code_classe,nom,prenom ', [session('year')]);
+                if($nniveau) {
+                    $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.moyenne_generale,e.serie,e.localisation_ecole,e.source_financement,e.canal_decouvert,e.site_internet,e.abonnement,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,e.id, e.nom ,e.prenom,e.date_naiss,e.diplome_preinscription,e.lieu_naiss,e.sexe,inscription.date_inscription,c.nom as nom_classe,c.code as code_classe,nn.nom as nniveau FROM eleve e,inscription,classe c,n_niveaus nn WHERE e.id=inscription.id_eleve and annee_scolaire=? and inscription.desinscrire=0 and inscription.id_classe=c.id and inscription.id_nniveau=nn.id AND inscription.id_cycle=? AND inscription.id_nniveau=? ORDER BY code_classe,nom,prenom ', [session('year'), $cycle, $nniveau]);
+                } else {
+                    $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.moyenne_generale,e.serie,e.localisation_ecole,e.source_financement,e.canal_decouvert,e.site_internet,e.abonnement,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,e.id, e.nom ,e.prenom,e.date_naiss,e.diplome_preinscription,e.lieu_naiss,e.sexe,inscription.date_inscription,c.nom as nom_classe,c.code as code_classe,nn.nom as nniveau FROM eleve e,inscription,classe c,n_niveaus nn WHERE e.id=inscription.id_eleve and annee_scolaire=? and inscription.desinscrire=0 and inscription.id_classe=c.id and inscription.id_nniveau=nn.id ORDER BY code_classe,nom,prenom ', [session('year')]);
+                }
                 $p=parents::all();
                 $values['parents']=$p;
                 $values['eleves'] = $e;
                 $values['show_classe'] = true;
-                $values['titre_liste'] = trans('inscription.all_eleves');
+                $values['titre_liste'] = $nniveau ? (trans('inscription.all_eleves') . ' - ' . NNiveau::find($nniveau)->nom) : trans('inscription.all_eleves');
                 return view('inscriptions.listes_parents', $values);
             } else {
                 $values['titre'] = trans('inscription.listes');
@@ -357,11 +370,16 @@ class listesController extends Controller {
             if ($id == 0) {
                 $values['titre'] = trans('inscription.listes');
 
-                $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.moyenne_generale,e.serie,e.localisation_ecole,e.source_financement,e.canal_decouvert,e.site_internet,e.abonnement,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,inscription.type_scolarite,inscription.date_inscription,e.id, e.nom ,e.prenom,e.date_naiss,e.lieu_naiss,e.diplome_preinscription,e.sexe,c.nom as nom_classe,c.code as code_classe,sol.solde,' . $tranche . ' AS tranche ,(' . $tranches . ' - sol.solde) AS reste, nn.nom as nniveau, b.montant as montant_bourse FROM n_niveaus nn, eleve e LEFT JOIN bourses as b ON (e.id = b.id_eleve AND b.annee_scolaire = ?),inscription,classe c,niveau n,scolarite s, (SELECT SUM(CASE WHEN p.type = 0 AND p.id_inscription=0 THEN p.montant ELSE 0 END) as solde,e.id FROM eleve e LEFT JOIN payement p ON p.id_eleve=e.id  WHERE  annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve and inscription.desinscrire=0 and inscription.annee_scolaire=? and inscription.id_classe=c.id AND sol.id=e.id AND c.id_niveau=n.id AND  s.id_niveau=n.id AND s.id_cycle=inscription.id_cycle AND inscription.type_scolarite=s.type_scolarite AND (sol.solde ' . $boursesQueryPart . ' - ' . $tranches . ')'.$opComp.'0 AND inscription.id_nniveau=nn.id ORDER BY code_classe,nom,prenom', [session('year'), session('year'), session('year')]);
+                $niveauFilter = $nniveau ? ' AND inscription.id_nniveau=?' : '';
+                $params = [session('year'), session('year'), session('year')];
+                if($nniveau) {
+                    $params[] = $nniveau;
+                }
+                $e = DB::select('SELECT e.*,e.telephone_wathsapp_eleve,e.moyenne_generale,e.serie,e.localisation_ecole,e.source_financement,e.canal_decouvert,e.site_internet,e.abonnement,e.telephone_wathsapp_pere,e.telephone_wathsapp_mere,e.telephone_wathsapp_tuteur,e.matricule,inscription.type_scolarite,inscription.date_inscription,e.id, e.nom ,e.prenom,e.date_naiss,e.lieu_naiss,e.diplome_preinscription,e.sexe,c.nom as nom_classe,c.code as code_classe,sol.solde,' . $tranche . ' AS tranche ,(' . $tranches . ' - sol.solde) AS reste, nn.nom as nniveau, b.montant as montant_bourse FROM n_niveaus nn, eleve e LEFT JOIN bourses as b ON (e.id = b.id_eleve AND b.annee_scolaire = ?),inscription,classe c,niveau n,scolarite s, (SELECT SUM(CASE WHEN p.type = 0 AND p.id_inscription=0 THEN p.montant ELSE 0 END) as solde,e.id FROM eleve e LEFT JOIN payement p ON p.id_eleve=e.id  WHERE  annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve and inscription.desinscrire=0 and inscription.annee_scolaire=? and inscription.id_classe=c.id AND sol.id=e.id AND c.id_niveau=n.id AND  s.id_niveau=n.id AND s.id_cycle=inscription.id_cycle AND inscription.type_scolarite=s.type_scolarite AND (sol.solde ' . $boursesQueryPart . ' - ' . $tranches . ')'.$opComp.'0 AND inscription.id_nniveau=nn.id' . $niveauFilter . ' ORDER BY code_classe,nom,prenom', $params);
                 $p=parents::all();
                 $values['parents']=$p;
                 $values['eleves'] = $e;
-                $values['titre_liste'] = $t0.' - '.trans('inscription.all_eleves');
+                $values['titre_liste'] = $t0.' - '.($nniveau ? NNiveau::find($nniveau)->nom : trans('inscription.all_eleves'));
                 if($type != null) {
                     $values['type']=$type;
                 }
@@ -386,6 +404,57 @@ class listesController extends Controller {
         }
 
 	}
+
+
+    public function listeRemise(Request $request)
+    {
+        $this->validate($request,[
+            'id'=>'required',
+        ]);
+
+        $id = $request->input('id');
+        $nniveau = $request->input('nniveau');
+        $cycle = $nniveau ? NNiveau::find($nniveau)->id_cycle : $request->input('cycle');
+
+        $values['titre'] = trans('inscription.listes');
+
+        $query = DB::table('eleve as e')
+            ->join('remises as r', 'e.id', '=', 'r.id_eleve')
+            ->join('inscription', 'e.id', '=', 'inscription.id_eleve')
+            ->join('classe as c', 'inscription.id_classe', '=', 'c.id')
+            ->join('n_niveaus as nn', 'inscription.id_nniveau', '=', 'nn.id')
+            ->where('inscription.annee_scolaire', '=', session('year'))
+            ->where('r.annee_scolaire', '=', session('year'))
+            ->where('inscription.desinscrire', '=', 0)
+            ->select([
+                'e.*',
+                'c.code as code_classe',
+                'nn.nom as nniveau',
+                'r.montant',
+                'r.date_remise'
+            ])
+            ->orderBy('code_classe')
+            ->orderBy('nom')
+            ->orderBy('prenom');
+
+        if($id != 0) {
+            $query->where('c.id', '=', $id);
+        }
+
+        if($cycle) {
+            $query->where('inscription.id_cycle', '=', $cycle);
+        }
+
+        if($nniveau) {
+            $query->where('inscription.id_nniveau', '=', $nniveau);
+        }
+
+        $values['eleves'] = $query->get();
+        $values['show_classe'] = true;
+        $values['titre_liste'] = $nniveau ? ('Liste des remises - ' . NNiveau::find($nniveau)->nom) : 'Liste des remises';
+
+        return view('inscriptions.liste_remise', $values);
+    }
 
 
     public function showFrais(Request $request)
@@ -426,13 +495,14 @@ class listesController extends Controller {
 
         if ($classe==0)
         {
-            $added = trans('inscription.all_eleves');
+            $added = $nniveau ? NNiveau::find($nniveau)->nom : trans('inscription.all_eleves');
+            $niveauFilter = $nniveau ? ' AND inscription.id_nniveau=?' : '';
 
             if($frais != 0)
 
-                $e = DB::select('SELECT e.*, nn.nom as nniveau,c.nom as nom_classe, c.code AS code_classe,f.montant as total, sol.solde as tranche,(f.montant-sol.solde) as reste, sol.nb_payement  FROM eleve e,inscription,classe c,frais f, n_niveaus nn, (SELECT SUM(CASE WHEN (p.type=?) THEN p.montant ELSE 0 END) as solde, e.id, COUNT(CASE WHEN (p.type=?) THEN 1 ELSE null END) as nb_payement FROM eleve e LEFT JOIN payement p ON (p.id_eleve=e.id) WHERE p.annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve and inscription.annee_scolaire=?  AND inscription.desinscrire=0 AND sol.id = e.id and inscription.id_classe=c.id AND inscription.id_nniveau = nn.id AND f.id=? AND (((f.montant-sol.solde) ' . $opComp . ' 0 AND sol.nb_payement > 0) OR (sol.nb_payement <= 0 AND ' . $type . ' = 0))  ORDER BY nom_classe,nom,prenom ', [$frais, $frais, session('year'), session('year'), $frais]);
+                $e = DB::select('SELECT e.*, nn.nom as nniveau,c.nom as nom_classe, c.code AS code_classe,f.montant as total, sol.solde as tranche,(f.montant-sol.solde) as reste, sol.nb_payement  FROM eleve e,inscription,classe c,frais f, n_niveaus nn, (SELECT SUM(CASE WHEN (p.type=?) THEN p.montant ELSE 0 END) as solde, e.id, COUNT(CASE WHEN (p.type=?) THEN 1 ELSE null END) as nb_payement FROM eleve e LEFT JOIN payement p ON (p.id_eleve=e.id) WHERE p.annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve and inscription.annee_scolaire=?  AND inscription.desinscrire=0 AND sol.id = e.id and inscription.id_classe=c.id AND inscription.id_nniveau = nn.id' . $niveauFilter . ' AND f.id=? AND (((f.montant-sol.solde) ' . $opComp . ' 0 AND sol.nb_payement > 0) OR (sol.nb_payement <= 0 AND ' . $type . ' = 0))  ORDER BY nom_classe,nom,prenom ', $nniveau ? [$frais, $frais, session('year'), session('year'), $nniveau, $frais] : [$frais, $frais, session('year'), session('year'), $frais]);
             else
-                $e = DB::select('SELECT e.*, nn.nom as nniveau, c.nom as nom_classe, c.code AS code_classe, s.inscription as total, sol.solde as tranche,(s.inscription-sol.solde) as reste  FROM eleve e,inscription,classe c,niveau n,scolarite s, (SELECT SUM(CASE WHEN (p.id_inscription<>0) THEN p.montant ELSE 0 END) as solde,e.id FROM n_niveaus nn, eleve e LEFT JOIN payement p ON p.id_eleve=e.id WHERE  annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve  AND sol.id=e.id and inscription.id_classe=c.id and inscription.annee_scolaire=?  AND inscription.desinscrire=0 and s.annee_scolaire=? AND c.id_niveau=n.id AND s.id_niveau=n.id AND inscription.id_nniveau = nn.id  AND (s.inscription - sol.solde) ' . $opComp . ' 0  ORDER BY nom_classe,nom,prenom ', [session('year'),session('year'),session('year')]);
+                $e = DB::select('SELECT e.*, nn.nom as nniveau, c.nom as nom_classe, c.code AS code_classe, s.inscription as total, sol.solde as tranche,(s.inscription-sol.solde) as reste  FROM eleve e,inscription,classe c,niveau n,scolarite s,n_niveaus nn, (SELECT SUM(CASE WHEN (p.id_inscription<>0) THEN p.montant ELSE 0 END) as solde,e.id FROM eleve e LEFT JOIN payement p ON p.id_eleve=e.id WHERE  annee_scolaire=? GROUP BY e.id) AS sol WHERE e.id=inscription.id_eleve  AND sol.id=e.id and inscription.id_classe=c.id and inscription.annee_scolaire=?  AND inscription.desinscrire=0 and s.annee_scolaire=? AND c.id_niveau=n.id AND s.id_niveau=n.id AND inscription.id_nniveau = nn.id' . $niveauFilter . '  AND (s.inscription - sol.solde) ' . $opComp . ' 0  ORDER BY nom_classe,nom,prenom ', $nniveau ? [session('year'),session('year'),session('year'), $nniveau] : [session('year'),session('year'),session('year')]);
         }
         else
         {
@@ -486,8 +556,8 @@ class listesController extends Controller {
 
         if ($classe==0)
         {
-            $added = trans('inscription.all_eleves');
-            $e = eleve::join('acces_eleves', 'eleve.id', '=', 'acces_eleves.id_eleve')
+            $added = $nniveau ? NNiveau::find($nniveau)->nom : trans('inscription.all_eleves');
+            $query = eleve::join('acces_eleves', 'eleve.id', '=', 'acces_eleves.id_eleve')
                 ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
                 ->join('n_niveaus', 'n_niveaus.id', '=', 'inscription.id_nniveau')
                 ->join('classe', 'classe.id', '=', 'inscription.id_classe')
@@ -500,8 +570,11 @@ class listesController extends Controller {
                 ->select(['eleve.*','acces_eleves.*', 'classe.code as code_classe', 'n_niveaus.nom as nniveau'])
                 ->orderBy('code_classe')
                 ->orderBy('nom')
-                ->orderBy('prenom')
-                ->get();
+                ->orderBy('prenom');
+            if($nniveau) {
+                $query->where('n_niveaus.id', '=', $nniveau);
+            }
+            $e = $query->get();
         } else
         {
             $added = classe::find($classe)->getNom() . ' - ' . NNiveau::find($nniveau)->nom;
@@ -559,8 +632,8 @@ class listesController extends Controller {
 
         if ($classe==0)
         {
-            $added = trans('inscription.all_eleves');
-            $e = eleve::join('acces_eleves', 'eleve.id', '=', 'acces_eleves.id_eleve')
+            $added = $nniveau ? NNiveau::find($nniveau)->nom : trans('inscription.all_eleves');
+            $query = eleve::join('acces_eleves', 'eleve.id', '=', 'acces_eleves.id_eleve')
                 ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
                 ->join('n_niveaus', 'n_niveaus.id', '=', 'inscription.id_nniveau')
                 ->join('classe', 'classe.id', '=', 'inscription.id_classe')
@@ -573,8 +646,11 @@ class listesController extends Controller {
                 ->select(['eleve.*','acces_eleves.*', 'classe.code as code_classe', 'n_niveaus.nom as nniveau'])
                 ->orderBy('code_classe')
                 ->orderBy('nom')
-                ->orderBy('prenom')
-                ->get();
+                ->orderBy('prenom');
+            if($nniveau) {
+                $query->where('n_niveaus.id', '=', $nniveau);
+            }
+            $e = $query->get();
         } else
         {
             $added = classe::find($classe)->getNom() . ' - ' . NNiveau::find($nniveau)->nom;
@@ -699,8 +775,8 @@ class listesController extends Controller {
 
         if ($classe==0)
         {
-            $added = trans('inscription.all_eleves');
-            $e = eleve::join('bourses', 'eleve.id', '=', 'bourses.id_eleve')
+            $added = $nniveau ? NNiveau::find($nniveau)->nom : trans('inscription.all_eleves');
+            $query = eleve::join('bourses', 'eleve.id', '=', 'bourses.id_eleve')
                 ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
                 ->join('n_niveaus', 'n_niveaus.id', '=', 'inscription.id_nniveau')
                 ->join('classe', 'classe.id', '=', 'inscription.id_classe')
@@ -710,8 +786,11 @@ class listesController extends Controller {
                 ->select(['eleve.*', 'classe.code as code_classe', 'n_niveaus.nom as nniveau', 'bourses.montant'])
                 ->orderBy('code_classe')
                 ->orderBy('nom')
-                ->orderBy('prenom')
-                ->get();
+                ->orderBy('prenom');
+            if($nniveau) {
+                $query->where('n_niveaus.id', '=', $nniveau);
+            }
+            $e = $query->get();
         } else
         {
             $added = classe::find($classe)->getNom() . ' - ' . NNiveau::find($nniveau)->nom;

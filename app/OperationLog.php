@@ -11,6 +11,7 @@ class OperationLog extends Model
         'user_name',
         'operation_type',
         'method',
+        'request_url',
         'route_uri',
         'route_name',
         'controller_action',

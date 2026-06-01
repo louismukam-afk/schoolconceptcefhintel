@@ -6,6 +6,7 @@ use gesecole\classeMatiere;
 use gesecole\cycle;
 use gesecole\dispense;
 use gesecole\eleve;
+use gesecole\FicheIndividualiseeGeneration;
 use gesecole\Functions;
 use gesecole\groupeMatieres;
 use gesecole\inscription;
@@ -350,8 +351,35 @@ class noteController extends Controller {
         $id=$request->input('id');
         $id_cycle=$request->input('cycle');
         $nniveau=$request->input('nniveau');
+        $annee = session('year');
         $values= array('titre'=>'Notes');
-        $m=DB::select('SELECT m.* FROM matiere m ,classe_matiere cm WHERE m.id=cm.id_matiere AND cm.id_classe=? AND cm.id_cycle=? AND cm.id_nniveau=? ORDER BY m.nom',[$id,$id_cycle,$nniveau]);
+        $m=DB::table('matiere as m')
+            ->join('classe_matiere as cm', 'm.id', '=', 'cm.id_matiere')
+            ->leftJoin('session_exams as se', function ($join) use ($annee) {
+                $join->on('se.id_classe_matiere', '=', 'cm.id')
+                    ->where('se.annee_academique', '=', $annee);
+            })
+            ->where('cm.id_classe', '=', $id)
+            ->where('cm.id_cycle', '=', $id_cycle)
+            ->where('cm.id_nniveau', '=', $nniveau)
+            ->orderBy('m.nom')
+            ->select(
+                'm.*',
+                'cm.id as id_classe_matiere',
+                'cm.coef',
+                'cm.semestre',
+                'cm.type',
+                'se.id as id_session_exam',
+                'se.cc1',
+                'se.cc2',
+                'se.sn1',
+                'se.sn2',
+                'se.tpe1',
+                'se.tpe2',
+                'se.ratrappage1',
+                'se.ratrappage2'
+            )
+            ->get();
         if(session('success')){
             $values['success']=session('success');
             Session::forget('success');
@@ -364,6 +392,7 @@ class noteController extends Controller {
         $values['id']=$id;
         $values['id_cycle']=$id_cycle;
         $values['id_nniveau']=$nniveau;
+        $values['annee']=$annee;
 
         return view('eleves/matiere_note_fiche',$values);
     }
@@ -5777,6 +5806,8 @@ return ($a['moyenne'] < $b['moyenne']) ? 1 : -1; });
         $nniveau = $request->input('nniveau');
         $id_cycle = $request->input('cycle');
 
+        return $this->renderFicheIndividualiseeSession($id, $id_cycle, $nniveau, $sequence);
+
         if ($sequence == 5 || $sequence == 6) {
             if ($sequence == 5) {
                 $semestre = 1;
@@ -6415,6 +6446,298 @@ return ($a['moyenne'] < $b['moyenne']) ? 1 : -1; });
         }
     }
 
+
+    private function renderFicheIndividualiseeSession($idClasse, $idCycle, $idNniveau, $sequence)
+    {
+        $values = $this->buildFicheIndividualiseeSessionValues($idClasse, $idCycle, $idNniveau, $sequence);
+
+        return view($this->getFicheIndividualiseeView($sequence), $values);
+    }
+
+    public function generateFicheIndividualisee(Request $request, $id)
+    {
+        try {
+            $this->validate($request, [
+                'sequence' => 'required|numeric',
+                'cycle' => 'required|numeric',
+                'nniveau' => 'required|numeric',
+            ]);
+
+            $sequence = (int) $request->input('sequence');
+            $idCycle = (int) $request->input('cycle');
+            $idNniveau = (int) $request->input('nniveau');
+            $values = $this->buildFicheIndividualiseeSessionValues($id, $idCycle, $idNniveau, $sequence);
+            $generation = $this->saveFicheIndividualiseeGeneration($id, $idCycle, $idNniveau, $sequence, $values, $request);
+
+            return \Response::json(array(
+                'success' => true,
+                'id' => $generation->id,
+                'nb_fiches' => $generation->nb_fiches,
+                'url' => url('/eleves/notes/fiche/generation/'.$generation->id.'/print'),
+            ));
+        } catch (\Exception $e) {
+            return \Response::json(array(
+                'success' => false,
+                'message' => $e->getMessage(),
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+            ), 500);
+        }
+    }
+
+    public function printSavedFicheIndividualisee($id)
+    {
+        $generation = FicheIndividualiseeGeneration::findOrFail($id);
+        $payload = json_decode($generation->contenu);
+
+        $values = array(
+            'titre' => 'Notes',
+            'eleves' => isset($payload->eleves) ? $payload->eleves : array(),
+            'PV' => isset($payload->PV) ? $payload->PV : array(),
+            'matieres' => isset($payload->matieres) ? $payload->matieres : array(),
+            'nb_matieres' => isset($payload->nb_matieres) ? $payload->nb_matieres : 0,
+            'nniveau' => isset($payload->nniveau) ? $payload->nniveau : NNiveau::find($generation->id_nniveau),
+            'cycle' => isset($payload->cycle) ? $payload->cycle : cycle::find($generation->id_cycle),
+            'classe' => isset($payload->classe) ? $payload->classe : classe::find($generation->id_classe),
+            'niveau' => isset($payload->niveau) ? $payload->niveau : niveau::find($generation->id_niveau),
+            'semestre' => isset($payload->semestre) ? $payload->semestre : 1,
+            'annee' => $generation->annee_academique,
+            'generation' => $generation,
+        );
+
+        return view($this->getFicheIndividualiseeView($generation->sequence), $values);
+    }
+
+    private function buildFicheIndividualiseeSessionValues($idClasse, $idCycle, $idNniveau, $sequence)
+    {
+        $annee = session('year');
+        $sequence = (int) $sequence;
+        $semestre = in_array($sequence, array(5, 7, 9)) ? 1 : 2;
+
+        $e = DB::select(
+            'SELECT e.* FROM eleve e,inscription i WHERE i.annee_scolaire=? AND i.id_classe=? AND i.id_eleve=e.id AND i.id_cycle=? AND i.id_nniveau=? ORDER BY e.nom,e.prenom',
+            [$annee, $idClasse, $idCycle, $idNniveau]
+        );
+
+        $idEleves = array();
+        foreach ($e as $eleve) {
+            $idEleves[] = $eleve->id;
+        }
+
+        $cm = DB::table('classe_matiere as cm')
+            ->join('matiere as m', 'm.id', '=', 'cm.id_matiere')
+            ->join('session_exams as se', function ($join) use ($annee) {
+                $join->on('se.id_classe_matiere', '=', 'cm.id')
+                    ->where('se.annee_academique', '=', $annee);
+            })
+            ->where('cm.id_classe', '=', $idClasse)
+            ->where('cm.id_cycle', '=', $idCycle)
+            ->where('cm.id_nniveau', '=', $idNniveau)
+            ->select(
+                'm.*',
+                'cm.id as id_classe_matiere',
+                'cm.coef',
+                'cm.semestre',
+                'cm.type',
+                'cm.id_code',
+                'se.cc1',
+                'se.cc2',
+                'se.tpe1',
+                'se.tpe2',
+                'se.sn1',
+                'se.sn2',
+                'se.ratrappage1',
+                'se.ratrappage2'
+            )
+            ->orderBy('cm.semestre')
+            ->orderBy('m.nom')
+            ->get();
+
+        $gm = groupeMatieres::whereIdClasse($idClasse)->where('id_nniveau', '=', $idNniveau)->get();
+        $mCps = $gm->fetch('id_matiere_mere')->toArray();
+
+        $matieres = array();
+        foreach ($cm as $matiere) {
+            if (!$this->isIn($matiere->id, $mCps)) {
+                $matieres[] = $matiere;
+            }
+        }
+
+        $idMatieres = array();
+        foreach ($matieres as $matiere) {
+            $idMatieres[] = $matiere->id;
+        }
+
+        $notes = array();
+        if (count($idEleves) > 0 && count($idMatieres) > 0) {
+            $notes = note::whereAnneeScolaire($annee)
+                ->whereIn('id_eleve', $idEleves)
+                ->whereIn('id_matiere', $idMatieres)
+                ->whereIn('sequence', array(1, 2, 3, 4, 5, 6, 7, 8))
+                ->get();
+        }
+
+        $notesMap = array();
+        foreach ($notes as $noteItem) {
+            $notesMap[$noteItem->id_eleve][$noteItem->id_matiere][$noteItem->sequence] = (float) $noteItem->note;
+        }
+
+        $procesV = array();
+        foreach ($e as $eleve) {
+            $rows = array();
+            $sNote = 0;
+            $sCoef = 0;
+
+            foreach ($matieres as $matiere) {
+                $row = $this->buildFicheMatiereRow($eleve->id, $matiere, $notesMap, $semestre, $sequence);
+                if ($row === null) {
+                    continue;
+                }
+
+                $rows[] = $row;
+                $noteForAverage = ($sequence == 7 || $sequence == 8) ? $row->controle : $row->note;
+                if (is_numeric($noteForAverage)) {
+                    $sNote += $noteForAverage * $row->credit;
+                    $sCoef += $row->credit;
+                }
+            }
+
+            if ($sCoef <= 0) {
+                $sCoef = 1;
+            }
+
+            if ($sequence == 9 || $sequence == 10) {
+                $procesV[] = new PV_sn($eleve->id, $rows, $sNote / $sCoef);
+            } else {
+                $procesV[] = new PVliste($eleve->id, $rows, $sNote / $sCoef);
+            }
+        }
+
+        $classe = classe::find($idClasse);
+        $values = array(
+            'titre' => 'Notes',
+            'eleves' => $e,
+            'PV' => $procesV,
+            'matieres' => $matieres,
+            'nb_matieres' => count($matieres),
+            'nniveau' => NNiveau::find($idNniveau),
+            'cycle' => cycle::find($idCycle),
+            'classe' => $classe,
+            'niveau' => $classe ? niveau::find($classe->id_niveau) : null,
+            'semestre' => $semestre,
+            'annee' => $annee,
+        );
+
+        return $values;
+    }
+
+    private function getFicheIndividualiseeView($sequence)
+    {
+        if ($sequence == 5 || $sequence == 6) {
+            return 'eleves/liste_matiere';
+        }
+
+        if ($sequence == 7 || $sequence == 8) {
+            return 'eleves/fiche_note';
+        }
+
+        return 'eleves/fiche_note_sn';
+    }
+
+    private function saveFicheIndividualiseeGeneration($idClasse, $idCycle, $idNniveau, $sequence, $values, Request $request)
+    {
+        $payload = array(
+            'eleves' => $values['eleves'],
+            'PV' => $values['PV'],
+            'matieres' => $values['matieres'],
+            'nb_matieres' => $values['nb_matieres'],
+            'nniveau' => $values['nniveau'],
+            'cycle' => $values['cycle'],
+            'classe' => $values['classe'],
+            'niveau' => $values['niveau'],
+            'semestre' => $values['semestre'],
+            'generated_at' => date('Y-m-d H:i:s'),
+        );
+
+        $json = json_encode($payload);
+        $classe = classe::find($idClasse);
+
+        $generation = new FicheIndividualiseeGeneration();
+        $generation->annee_academique = session('year');
+        $generation->id_niveau = $classe ? $classe->id_niveau : null;
+        $generation->id_classe = $idClasse;
+        $generation->id_cycle = $idCycle;
+        $generation->id_nniveau = $idNniveau;
+        $generation->sequence = $sequence;
+        $generation->periode_debut = $request->input('periode_debut') ? $request->input('periode_debut') : null;
+        $generation->periode_fin = $request->input('periode_fin') ? $request->input('periode_fin') : null;
+        $generation->nb_fiches = count($values['PV']);
+        $generation->hash_generation = hash('sha256', $json);
+        $generation->contenu = $json;
+        $generation->id_creator = Auth::check() ? Auth::user()->id : null;
+        $generation->save();
+
+        return $generation;
+    }
+
+    private function buildFicheMatiereRow($idEleve, $matiere, $notesMap, $semestre, $sequence)
+    {
+        $seqCc = $semestre == 1 ? 1 : 2;
+        $seqSn = $semestre == 1 ? 3 : 4;
+        $seqRat = $semestre == 1 ? 5 : 6;
+        $seqTpe = $semestre == 1 ? 7 : 8;
+
+        $pCc = $semestre == 1 ? (float) $matiere->cc1 : (float) $matiere->cc2;
+        $pSn = $semestre == 1 ? (float) $matiere->sn1 : (float) $matiere->sn2;
+        $pRat = $semestre == 1 ? (float) $matiere->ratrappage1 : (float) $matiere->ratrappage2;
+        $pTpe = $semestre == 1 ? (float) $matiere->tpe1 : (float) $matiere->tpe2;
+
+        $noteMap = isset($notesMap[$idEleve][$matiere->id]) ? $notesMap[$idEleve][$matiere->id] : array();
+        $cc = isset($noteMap[$seqCc]) ? (float) $noteMap[$seqCc] : null;
+        $sn = isset($noteMap[$seqSn]) ? (float) $noteMap[$seqSn] : null;
+        $rat = isset($noteMap[$seqRat]) ? (float) $noteMap[$seqRat] : null;
+        $tpe = isset($noteMap[$seqTpe]) ? (float) $noteMap[$seqTpe] : null;
+
+        if ($sequence == 7 || $sequence == 8) {
+            if ($pCc <= 0) {
+                return null;
+            }
+
+            $controle = $cc !== null ? round(($cc * 30) / $pCc, 2) : '-';
+            return new pv_matiere1($matiere->id_code, $matiere->nom, $controle, $matiere->type, $matiere->coef, $matiere->id, $matiere->semestre, '-');
+        }
+
+        if (($sequence == 9 || $sequence == 10) && $pSn <= 0) {
+            return null;
+        }
+
+        if (($sequence == 5 || $sequence == 6) && $pRat <= 0) {
+            return null;
+        }
+
+        $normalTotal = 0;
+        if ($cc !== null) {
+            $normalTotal += $cc;
+        }
+        if ($sn !== null) {
+            $normalTotal += $sn;
+        }
+        if ($tpe !== null) {
+            $normalTotal += $tpe;
+        }
+
+        $finalTotal = $normalTotal;
+        if ($rat !== null && $normalTotal < 50) {
+            $finalTotal = ($cc !== null ? $cc : 0) + ($tpe !== null ? $tpe : 0) + $rat;
+        }
+
+        $displayNote = is_numeric($finalTotal) ? round($finalTotal, 2) : '-';
+        $displayCc = $cc !== null && $pCc > 0 ? round(($cc * 30) / $pCc, 2) : '-';
+        $displayNormal = $rat !== null && $normalTotal < 50 ? $rat : $sn;
+        $displayNormal = $displayNormal !== null ? round($displayNormal, 2) : '-';
+
+        return new pv_matiere2($matiere->id_code, $matiere->nom, $displayNote, $displayCc, $matiere->type, $matiere->coef, $matiere->id, $matiere->semestre, $displayNormal);
+    }
 
 
 

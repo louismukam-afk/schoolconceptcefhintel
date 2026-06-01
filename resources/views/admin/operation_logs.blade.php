@@ -1,83 +1,193 @@
 @extends('skeleton')
 
 @section('sub-content')
-    <div class="col-md-12">
-        <form class="form-inline hide-in-print" method="GET" action="{{url('/admin/journal-operations')}}">
-            <div class="form-group">
-                <label>Date de debut</label>
-                <input type="date" name="date_debut" class="form-control" value="{{$date_debut}}">
+    <style>
+        .operation-journal {
+            padding: 18px 10px;
+        }
+
+        .operation-journal h2 {
+            margin-top: 0;
+            margin-bottom: 6px;
+            font-size: 22px;
+            color: #333;
+        }
+
+        .operation-journal .subtitle {
+            margin-bottom: 14px;
+            color: #777;
+        }
+
+        .operation-filters label {
+            display: block;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .operation-filters .form-control {
+            height: 28px;
+            padding: 3px 8px;
+            font-size: 12px;
+        }
+
+        .operation-filters .btn {
+            height: 28px;
+            padding: 4px 13px;
+            font-size: 12px;
+        }
+
+        .operation-table {
+            margin-top: 10px;
+            table-layout: fixed;
+            background: white;
+        }
+
+        .operation-table thead th {
+            background: #80051f;
+            color: white;
+            font-size: 12px;
+            vertical-align: middle;
+            border-color: #5c0316 !important;
+        }
+
+        .operation-table tbody td {
+            font-size: 12px;
+            vertical-align: middle !important;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .operation-date {
+            white-space: pre-line;
+        }
+
+        .operation-table tbody tr:nth-child(even) {
+            background: #fbf6f2;
+        }
+
+        .method-badge {
+            display: inline-block;
+            min-width: 42px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            background: #777;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .operation-data {
+            max-height: 62px;
+            overflow: auto;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            white-space: pre-wrap;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+
+        @media print {
+            .hide-in-print {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <div class="col-md-12 operation-journal">
+        <h2>Journal des operations</h2>
+        <div class="subtitle">Audit des actions effectuees par les utilisateurs.</div>
+
+        <form class="operation-filters hide-in-print" method="GET" action="{{url('/admin/journal-operations')}}">
+            <div class="row">
+                <div class="col-md-2">
+                    <label>Date debut</label>
+                    <input type="date" name="date_debut" class="form-control" value="{{$date_debut}}">
+                </div>
+                <div class="col-md-2">
+                    <label>Date fin</label>
+                    <input type="date" name="date_fin" class="form-control" value="{{$date_fin}}">
+                </div>
+                <div class="col-md-3">
+                    <label>Utilisateur</label>
+                    <select name="id_user" class="form-control">
+                        <option value="">Tous</option>
+                        @foreach($users as $u)
+                            <option value="{{$u->id}}" @if($id_user == $u->id) selected @endif>{{$u->fullname}}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label>Methode</label>
+                    <select name="method" class="form-control">
+                        <option value="">Toutes</option>
+                        @foreach(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as $m)
+                            <option value="{{$m}}" @if($method == $m) selected @endif>{{$m}}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>Route</label>
+                    <input type="text" name="route" class="form-control" value="{{$route}}" placeholder="Ex: retour_caisses.store">
+                </div>
             </div>
-            <div class="form-group">
-                <label>Date de fin</label>
-                <input type="date" name="date_fin" class="form-control" value="{{$date_fin}}">
+            <div class="row" style="margin-top: 8px">
+                <div class="col-md-12 text-center">
+                    <button type="submit" class="btn btn-primary" style="background:#80051f;border-color:#80051f">
+                        Filtrer
+                    </button>
+                    <a href="{{url('/admin/journal-operations')}}" class="btn btn-link" style="color:#80051f">Reset</a>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Utilisateur</label>
-                <select name="id_user" class="form-control autocomplete">
-                    <option value="">Tous</option>
-                    @foreach($users as $u)
-                        <option value="{{$u->id}}" @if($id_user == $u->id) selected @endif>{{$u->fullname}}</option>
-                    @endforeach
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary">
-                <span class="fa fa-search"></span> Filtrer
-            </button>
-            <a href="#" class="btn btn-warning" onclick="window.print()">
-                <span class="glyphicon glyphicon-print"></span> Imprimer
-            </a>
         </form>
 
-        <div class="list-cont" style="margin-top: 15px">
-            <h2 style="font-size: 22px;text-align: center">Journal des operations</h2>
-            <table class="table table-bordered table-striped table-condensed" id="idTableListe">
+        <div class="table-responsive">
+            <table class="table table-bordered table-condensed operation-table">
                 <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Date</th>
-                    <th>Utilisateur</th>
-                    <th>Operation</th>
-                    <th>Methode</th>
-                    <th>Route</th>
-                    <th>Controleur</th>
-                    <th>Action permission</th>
-                    <th>Statut</th>
-                    <th>Adresse IP</th>
+                    <th style="width: 8%">Date</th>
+                    <th style="width: 9%">Utilisateur</th>
+                    <th style="width: 8%">Methode</th>
+                    <th style="width: 20%">Route</th>
+                    <th style="width: 24%">URL</th>
+                    <th style="width: 6%">Statut</th>
+                    <th style="width: 25%">Donnees</th>
                 </tr>
                 </thead>
                 <tbody>
-                <?php $i = 1; ?>
                 @foreach($logs as $log)
+                    <?php
+                        $routeLabel = $log->route_name ?: ($log->permission_action ?: $log->route_uri);
+                        $urlLabel = $log->request_url ?: $log->route_uri;
+                    ?>
                     <tr>
-                        <td>{{$i++}}</td>
-                        <td>{{$log->created_at}}</td>
+                        <td class="operation-date">{{str_replace(' ', "\n", $log->created_at)}}</td>
                         <td>{{$log->user_name}}</td>
-                        <td>{{$log->operation_type}}</td>
-                        <td>{{$log->method}}</td>
-                        <td>{{$log->route_uri}}</td>
-                        <td>{{$log->controller_action}}</td>
-                        <td>{{$log->permission_action}}</td>
+                        <td><span class="method-badge">{{$log->method}}</span></td>
+                        <td>{{$routeLabel}}</td>
+                        <td>{{$urlLabel}}</td>
                         <td>{{$log->status_code}}</td>
-                        <td>{{$log->ip_address}}</td>
+                        <td><pre class="operation-data">{{$log->details}}</pre></td>
                     </tr>
                 @endforeach
+                @if(count($logs) <= 0)
+                    <tr>
+                        <td colspan="7" class="text-center">Aucune operation trouvee pour cette periode.</td>
+                    </tr>
+                @endif
                 </tbody>
             </table>
+        </div>
 
-            {!! $logs->appends(['date_debut' => $date_debut, 'date_fin' => $date_fin, 'id_user' => $id_user])->render() !!}
+        <div class="hide-in-print">
+            {!! $logs->appends(['date_debut' => $date_debut, 'date_fin' => $date_fin, 'id_user' => $id_user, 'method' => $method, 'route' => $route])->render() !!}
         </div>
     </div>
-
-    <script>
-        $('#idTableListe').dataTable({
-            pageLength: 100,
-            order: [[1, 'desc']]
-        });
-        $('.autocomplete').chosen({width: '220px'});
-    </script>
 @endsection
 
 @section('breadcrumb')
-    <li><strong><a href="{{url('admin')}}">@lang('admin.dashboard')</a></strong></li>
+    <li><strong><a href="{{url('admin')}}">Accueil</a></strong></li>
     <li class="active"><strong>Journal des operations</strong></li>
 @endsection

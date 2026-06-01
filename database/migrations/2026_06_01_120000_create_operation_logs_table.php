@@ -15,6 +15,7 @@ class CreateOperationLogsTable extends Migration
                 $table->string('user_name')->nullable();
                 $table->string('operation_type')->nullable();
                 $table->string('method', 10)->nullable();
+                $table->string('request_url')->nullable();
                 $table->string('route_uri')->nullable();
                 $table->string('route_name')->nullable();
                 $table->string('controller_action')->nullable();

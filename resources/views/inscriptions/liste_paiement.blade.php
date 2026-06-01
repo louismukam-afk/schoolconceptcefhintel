@@ -1,6 +1,6 @@
 @extends('skeleton')
 @section('sub-content')
-<div class="col-md-8">
+<div class="col-md-8 list-cont">
     @if(isset($success))
 
     <div class="alert alert-success">
@@ -9,7 +9,7 @@
 
     @endif
 
-    <table class="table table-bordered table-striped table-condensed table-inverse" style="margin-top: 15px;">
+    <table class="table table-bordered table-striped table-condensed table-inverse" id="idTableListe" style="margin-top: 15px;">
         <thead>
         <caption style="font-size: 22px">{{  trans('inscription.liste_paiement').' : '.$name  }} </caption>
         <th>#</th>
@@ -17,6 +17,7 @@
         <th>{{  trans('inscription.montant')  }}</th>
         <th>{{  trans('inscription.motif')  }}</th>
         <th>Date</th>
+        <th></th>
         </thead>
         <tbody>
         <?php $i=1; ?>
@@ -71,6 +72,10 @@
             document.getElementById("edit_montant").value = montant;
 
         }
+        $('#idTableListe').dataTable({
+            pageLength: 50,
+            deferRender: true
+        });
     </script>
     @endsection
 

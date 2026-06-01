@@ -32,6 +32,26 @@
                 <div
                         class="panel-body">
                     <li class="col-md-12"><a  href={{URL::to('/inscriptions/listes/show?id=0')}}>{{trans('inscription.all_eleves')}}</a></li>
+                    <form class="form-inline col-md-12 ajax-list-form global-cycle-nniveau-form" method="GET" action="{{URL::to('/inscriptions/listes/show')}}" style="margin: 10px 0 15px">
+                        <input type="hidden" name="id" value="0">
+                        <div class="form-group">
+                            <label>@lang('admin.cycle')</label>
+                            <select name="cycle" class="form-control global-cycle-select" required>
+                                @foreach($cycles as $cy)
+                                    <option value="{{$cy->id}}">{{$cy->nom}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>@lang('admin.nniveau')</label>
+                            <select name="nniveau" class="form-control global-nniveau-select" required>
+                                @foreach($nniveaux as $nn)
+                                    <option value="{{$nn->id}}" data-cycle="{{$nn->id_cycle}}">{{$nn->nom}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Afficher le niveau</button>
+                    </form>
 
 
                     @foreach($niveaux as $n)
@@ -68,6 +88,26 @@
                 <div
                         class="panel-body">
                     <li class="col-md-12"><a  href={{URL::to('/inscriptions/listes/showParents?id=0')}}>{{trans('inscription.all_eleves')}}</a></li>
+                    <form class="form-inline col-md-12 ajax-list-form global-cycle-nniveau-form" method="GET" action="{{URL::to('/inscriptions/listes/showParents')}}" style="margin: 10px 0 15px">
+                        <input type="hidden" name="id" value="0">
+                        <div class="form-group">
+                            <label>@lang('admin.cycle')</label>
+                            <select name="cycle" class="form-control global-cycle-select" required>
+                                @foreach($cycles as $cy)
+                                    <option value="{{$cy->id}}">{{$cy->nom}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>@lang('admin.nniveau')</label>
+                            <select name="nniveau" class="form-control global-nniveau-select" required>
+                                @foreach($nniveaux as $nn)
+                                    <option value="{{$nn->id}}" data-cycle="{{$nn->id_cycle}}">{{$nn->nom}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Afficher le niveau</button>
+                    </form>
 
 
                     @foreach($niveaux as $n)
@@ -88,6 +128,47 @@
                 </div>
 
             </div>
+        </div>
+
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <a class="accordion-toggle" href="#itemRemise" dataparent="#monaccordeon"
+                       data-toggle="collapse">
+                        Listes des remises accordees
+                    </a>
+                </h3>
+            </div>
+
+            <div id="itemRemise"
+                 class="panel-collapse collapsing">
+                <div
+                        class="panel-body">
+                    <li class="col-md-12"><a href="{{URL::to('/inscriptions/remise/liste?id=0')}}">Liste des remises</a></li>
+                    <form class="form-inline col-md-12 ajax-list-form global-cycle-nniveau-form" method="GET" action="{{URL::to('/inscriptions/remise/liste')}}" style="margin: 10px 0 15px">
+                        <input type="hidden" name="id" value="0">
+                        <div class="form-group">
+                            <label>@lang('admin.cycle')</label>
+                            <select name="cycle" class="form-control global-cycle-select" required>
+                                @foreach($cycles as $cy)
+                                    <option value="{{$cy->id}}">{{$cy->nom}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>@lang('admin.nniveau')</label>
+                            <select name="nniveau" class="form-control global-nniveau-select" required>
+                                @foreach($nniveaux as $nn)
+                                    <option value="{{$nn->id}}" data-cycle="{{$nn->id_cycle}}">{{$nn->nom}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Afficher le niveau</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
 
         <div class="panel panel-primary">
             <div class="panel-heading">
@@ -618,24 +699,14 @@
             selectClass = $('#select_classe_for_frais');
             selectNNiveau = $('#select_nniveau_for_frais');
 
-            if(selectClass.val() == 0) {
-                selectNNiveau.attr('disabled','disabled');
-            } else {
-                selectNNiveau.removeAttr('disabled');
-
-            }
+            selectNNiveau.removeAttr('disabled');
         }
         function classForaccesChange()
         {
             selectClass = $('#select_classe_for_acces');
             selectNNiveau = $('#select_nniveau_for_acces');
 
-            if(selectClass.val() == 0) {
-                selectNNiveau.attr('disabled','disabled');
-            } else {
-                selectNNiveau.removeAttr('disabled');
-
-            }
+            selectNNiveau.removeAttr('disabled');
         }
 
 
@@ -644,24 +715,14 @@
             selectClass = $('#select_classe_for_accesok');
             selectNNiveau = $('#select_nniveau_for_accesok');
 
-            if(selectClass.val() == 0) {
-                selectNNiveau.attr('disabled','disabled');
-            } else {
-                selectNNiveau.removeAttr('disabled');
-
-            }
+            selectNNiveau.removeAttr('disabled');
         }
         function classForBoursesChange()
         {
             selectClass = $('#select_classe_for_bourses');
             selectNNiveau = $('#select_nniveau_for_bourses');
 
-            if(selectClass.val() == 0) {
-                selectNNiveau.attr('disabled','disabled');
-            } else {
-                selectNNiveau.removeAttr('disabled');
-
-            }
+            selectNNiveau.removeAttr('disabled');
         }
 
         function classForPayChange()
@@ -669,18 +730,34 @@
             selectClass = $('#select_classe_for_pay');
             selectNNiveau = $('#select_nniveau_for_pay');
 
-            if(selectClass.val() == 0) {
-                selectNNiveau.attr('disabled','disabled');
-            } else {
-                selectNNiveau.removeAttr('disabled');
+            selectNNiveau.removeAttr('disabled');
+        }
 
+        function filterGlobalNNiveau(form) {
+            var selectedCycle = form.find('.global-cycle-select').val();
+            var niveauSelect = form.find('.global-nniveau-select');
+            var firstVisible = null;
+
+            niveauSelect.find('option').each(function () {
+                var option = $(this);
+                var show = (option.data('cycle') || '').toString() === selectedCycle;
+                option.prop('disabled', !show).toggle(show);
+                if (show && firstVisible === null) {
+                    firstVisible = option.val();
+                }
+            });
+
+            if (firstVisible !== null && !niveauSelect.find('option:selected').is(':visible')) {
+                niveauSelect.val(firstVisible);
             }
         }
 
         function isAjaxListUrl(url) {
             return url && (
                 url.indexOf('/inscriptions/listes/') !== -1 ||
-                url.indexOf('/inscriptions/fiche-scolarite') !== -1
+                url.indexOf('/inscriptions/fiche-scolarite') !== -1 ||
+                url.indexOf('/inscriptions/payement/list/') !== -1 ||
+                url.indexOf('/inscriptions/remise/liste') !== -1
             );
         }
 
@@ -721,6 +798,16 @@
             });
         }
 
+        function runAjaxListScripts(html) {
+            var scripts = html.find('script');
+            scripts.each(function () {
+                var code = this.text || this.textContent || this.innerHTML || '';
+                if (code.indexOf('idTableListe') !== -1 || code.indexOf('editStudentAccess') !== -1 || code.indexOf('editer_payement') !== -1) {
+                    $.globalEval(code);
+                }
+            });
+        }
+
         function loadListAjax(url) {
             if (!isAjaxListUrl(url)) {
                 window.location.href = url;
@@ -737,6 +824,11 @@
                 success: function (response) {
                     var html = $('<div>').append($.parseHTML(response, document, true));
                     var content = html.find('.list-cont').first();
+                    var modals = html.find('.modal');
+
+                    if (!content.length) {
+                        content = html.find('.col-md-8').first();
+                    }
 
                     if (!content.length) {
                         window.location.href = url;
@@ -744,6 +836,10 @@
                     }
 
                     $('#ajax-list-result').html(content);
+                    if (modals.length) {
+                        $('#ajax-list-result').append(modals);
+                    }
+                    runAjaxListScripts(html);
                     initAjaxListTable();
                     $('html, body').animate({scrollTop: $('#ajax-list-result').offset().top - 80}, 250);
                 },
@@ -758,6 +854,14 @@
         }
 
         $(function () {
+            $('.global-cycle-nniveau-form').each(function () {
+                filterGlobalNNiveau($(this));
+            });
+
+            $('.global-cycle-select').on('change', function () {
+                filterGlobalNNiveau($(this).closest('.global-cycle-nniveau-form'));
+            });
+
             $('#monaccordeon').on('click', 'a[href]', function (e) {
                 var url = $(this).attr('href');
                 if (url && url.charAt(0) !== '#' && isAjaxListUrl(url)) {
@@ -775,6 +879,14 @@
             });
 
             $('#check_list_pay_form, #check_list_form, #check_list_form_bourse, #check_list_form_acces, #check_list_form_accesok').on('submit', function (e) {
+                var url = $(this).attr('action') + '?' + $(this).serialize();
+                if (isAjaxListUrl(url)) {
+                    e.preventDefault();
+                    loadListAjax(url);
+                }
+            });
+
+            $('.ajax-list-form').on('submit', function (e) {
                 var url = $(this).attr('action') + '?' + $(this).serialize();
                 if (isAjaxListUrl(url)) {
                     e.preventDefault();
