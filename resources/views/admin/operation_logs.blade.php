@@ -139,12 +139,18 @@
                         Filtrer
                     </button>
                     <a href="{{url('/admin/journal-operations')}}" class="btn btn-link" style="color:#80051f">Reset</a>
+                    <button type="button" class="btn btn-success" onclick="exportOperationLogsExcel()">
+                        <span class="fa fa-file-excel-o"></span> Excel
+                    </button>
+                    <button type="button" class="btn btn-warning" onclick="window.print()">
+                        <span class="glyphicon glyphicon-print"></span> Imprimer
+                    </button>
                 </div>
             </div>
         </form>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-condensed operation-table">
+            <table class="table table-bordered table-condensed operation-table" id="operation_logs_table">
                 <thead>
                 <tr>
                     <th style="width: 8%">Date</th>
@@ -187,6 +193,26 @@
             {!! $logs->appends(['date_debut' => $date_debut, 'date_fin' => $date_fin, 'id_user' => $id_user, 'method' => $method, 'route' => $route])->render() !!}
         </div>
     </div>
+
+    <script>
+        function exportOperationLogsExcel()
+        {
+            var table = document.getElementById('operation_logs_table');
+            if (!table) {
+                return;
+            }
+
+            var html = table.outerHTML.replace(/ /g, '%20');
+            var filename = 'journal_operations_' + new Date().toISOString().slice(0, 10) + '.xls';
+            var link = document.createElement('a');
+
+            link.href = 'data:application/vnd.ms-excel;charset=utf-8,' + html;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
 @endsection
 
 @section('breadcrumb')

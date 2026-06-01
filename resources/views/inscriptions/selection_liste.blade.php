@@ -733,7 +733,7 @@
             selectNNiveau.removeAttr('disabled');
         }
 
-        function filterGlobalNNiveau(form) {
+        function filterGlobalNNiveauOptions(form) {
             var selectedCycle = form.find('.global-cycle-select').val();
             var niveauSelect = form.find('.global-nniveau-select');
             var firstVisible = null;
@@ -752,6 +752,42 @@
             }
         }
 
+        function loadGlobalNNiveaux(form) {
+            var selectedCycle = form.find('.global-cycle-select').val();
+            var niveauSelect = form.find('.global-nniveau-select');
+
+            if (!selectedCycle) {
+                niveauSelect.html('<option value="">-- Choisir le cycle --</option>');
+                return;
+            }
+
+            niveauSelect.prop('disabled', true).html('<option value="">Chargement...</option>');
+
+            $.ajax({
+                url: '{{url('/admin/nniveaux/get')}}/' + selectedCycle,
+                type: 'GET',
+                success: function (data) {
+                    var options = '';
+
+                    $.each(data, function (index, niveau) {
+                        options += '<option value="' + niveau.id + '">' + niveau.nom + '</option>';
+                    });
+
+                    if (!options) {
+                        options = '<option value="">Aucun niveau pour ce cycle</option>';
+                    }
+
+                    niveauSelect.html(options);
+                },
+                error: function () {
+                    filterGlobalNNiveauOptions(form);
+                },
+                complete: function () {
+                    niveauSelect.prop('disabled', false);
+                }
+            });
+        }
+
         function isAjaxListUrl(url) {
             return url && (
                 url.indexOf('/inscriptions/listes/') !== -1 ||
@@ -763,15 +799,19 @@
 
         function initAjaxListTable() {
             var table = $('#ajax-list-result #idTableListe');
-            if (!table.length || !$.fn.DataTable) {
+            if (!table.length || !$.fn.dataTable) {
                 return;
             }
 
-            if ($.fn.DataTable.isDataTable(table)) {
-                table.DataTable().destroy();
+            if ($.fn.dataTable.isDataTable && $.fn.dataTable.isDataTable(table)) {
+                if ($.fn.DataTable) {
+                    table.DataTable().destroy();
+                } else {
+                    table.dataTable().fnDestroy();
+                }
             }
 
-            table.DataTable({
+            var tableOptions = {
                 dom: 'Bfrtip',
                 pageLength: 50,
                 deferRender: true,
@@ -795,7 +835,13 @@
                         }
                     }
                 ]
-            });
+            };
+
+            if ($.fn.DataTable) {
+                table.DataTable(tableOptions);
+            } else {
+                table.dataTable(tableOptions);
+            }
         }
 
         function runAjaxListScripts(html) {
@@ -803,6 +849,7 @@
             scripts.each(function () {
                 var code = this.text || this.textContent || this.innerHTML || '';
                 if (code.indexOf('idTableListe') !== -1 || code.indexOf('editStudentAccess') !== -1 || code.indexOf('editer_payement') !== -1) {
+                    code = code.replace(/jQuery\.noConflict\(\);\s*/g, '');
                     $.globalEval(code);
                 }
             });
@@ -823,8 +870,12 @@
                 },
                 success: function (response) {
                     var html = $('<div>').append($.parseHTML(response, document, true));
-                    var content = html.find('.list-cont').first();
+                    var content = html.find('.ajax-list-content').first();
                     var modals = html.find('.modal');
+
+                    if (!content.length) {
+                        content = html.find('.list-cont').first();
+                    }
 
                     if (!content.length) {
                         content = html.find('.col-md-8').first();
@@ -855,11 +906,11 @@
 
         $(function () {
             $('.global-cycle-nniveau-form').each(function () {
-                filterGlobalNNiveau($(this));
+                loadGlobalNNiveaux($(this));
             });
 
             $('.global-cycle-select').on('change', function () {
-                filterGlobalNNiveau($(this).closest('.global-cycle-nniveau-form'));
+                loadGlobalNNiveaux($(this).closest('.global-cycle-nniveau-form'));
             });
 
             $('#monaccordeon').on('click', 'a[href]', function (e) {

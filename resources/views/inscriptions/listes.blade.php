@@ -1,6 +1,7 @@
 @extends('skeleton')
 @section('sub-content')
     @include('perso.functions')
+    <div class="ajax-list-content">
     <div class="row">
         <div class="col-md-12">
             <a href="#" class="btn btn-warning btn-lg" onclick="window.print()"><span class="glyphicon glyphicon-print"></span> {{trans('inscription.imprimer')}}</a>
@@ -111,6 +112,7 @@
             <h3 id="dialog-text" class="alert"></h3>
         </div>
 </div>
+    </div>
 
     <script>
 
