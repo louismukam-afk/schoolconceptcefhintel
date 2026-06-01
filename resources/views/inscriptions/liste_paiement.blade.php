@@ -73,8 +73,29 @@
 
         }
         $('#idTableListe').dataTable({
+            dom: 'Bfrtip',
             pageLength: 50,
-            deferRender: true
+            deferRender: true,
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="fa fa-file-excel-o"></i> Excel',
+                    titleAttr: 'Export to Excel',
+                    title: '{{ trans('inscription.liste_paiement').' : '.$name }}',
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="fa fa-file-pdf-o"></i> PDF',
+                    titleAttr: 'PDF',
+                    title: '{{ trans('inscription.liste_paiement').' : '.$name }}',
+                    exportOptions: {
+                        columns: ':not(:last-child)'
+                    }
+                }
+            ]
         });
     </script>
     @endsection

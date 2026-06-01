@@ -1,5 +1,6 @@
 @extends('skeleton')
 @section('sub-content')
+    <div class="ajax-list-content">
     <div class="row">
         <a href="#" class="btn btn-warning btn-lg" onclick="window.print()"><span class="glyphicon glyphicon-print"></span> {{trans('inscription.imprimer')}}</a>
 
@@ -58,6 +59,7 @@
 
 
         <span class="col-md-12"><strong>Total: {{count($eleves)}}</strong></span>
+    </div>
     </div>
 
     <script>

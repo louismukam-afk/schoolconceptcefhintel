@@ -802,6 +802,10 @@
             if (!table.length || !$.fn.dataTable) {
                 return;
             }
+            var exportTitle = $.trim($('#ajax-list-result .list-cont h2').text());
+            if (!exportTitle) {
+                exportTitle = $.trim($('#ajax-list-result #idTableListe caption').text());
+            }
 
             if ($.fn.dataTable.isDataTable && $.fn.dataTable.isDataTable(table)) {
                 if ($.fn.DataTable) {
@@ -820,7 +824,7 @@
                         extend: 'excelHtml5',
                         text: '<i class="fa fa-file-excel-o"></i> Excel',
                         titleAttr: 'Export to Excel',
-                        title: $('#ajax-list-result .list-cont h2').text(),
+                        title: exportTitle,
                         exportOptions: {
                             columns: ':not(:last-child)'
                         }
@@ -829,7 +833,7 @@
                         extend: 'pdfHtml5',
                         text: '<i class="fa fa-file-pdf-o"></i> PDF',
                         titleAttr: 'PDF',
-                        title: $('#ajax-list-result .list-cont h2').text(),
+                        title: exportTitle,
                         exportOptions: {
                             columns: ':not(:last-child)'
                         }
