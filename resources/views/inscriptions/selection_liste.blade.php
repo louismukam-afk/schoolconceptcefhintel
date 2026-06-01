@@ -597,6 +597,8 @@
 
     </div>
 
+    <div id="ajax-list-result" class="col-md-12" style="margin-top: 15px"></div>
+
 
 
 
@@ -674,6 +676,112 @@
 
             }
         }
+
+        function isAjaxListUrl(url) {
+            return url && (
+                url.indexOf('/inscriptions/listes/') !== -1 ||
+                url.indexOf('/inscriptions/fiche-scolarite') !== -1
+            );
+        }
+
+        function initAjaxListTable() {
+            var table = $('#ajax-list-result #idTableListe');
+            if (!table.length || !$.fn.DataTable) {
+                return;
+            }
+
+            if ($.fn.DataTable.isDataTable(table)) {
+                table.DataTable().destroy();
+            }
+
+            table.DataTable({
+                dom: 'Bfrtip',
+                pageLength: 50,
+                deferRender: true,
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fa fa-file-excel-o"></i> Excel',
+                        titleAttr: 'Export to Excel',
+                        title: $('#ajax-list-result .list-cont h2').text(),
+                        exportOptions: {
+                            columns: ':not(:last-child)'
+                        }
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="fa fa-file-pdf-o"></i> PDF',
+                        titleAttr: 'PDF',
+                        title: $('#ajax-list-result .list-cont h2').text(),
+                        exportOptions: {
+                            columns: ':not(:last-child)'
+                        }
+                    }
+                ]
+            });
+        }
+
+        function loadListAjax(url) {
+            if (!isAjaxListUrl(url)) {
+                window.location.href = url;
+                return;
+            }
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                beforeSend: function () {
+                    showLoader();
+                    $('#ajax-list-result').html('<div class="alert alert-info">Chargement...</div>');
+                },
+                success: function (response) {
+                    var html = $('<div>').append($.parseHTML(response, document, true));
+                    var content = html.find('.list-cont').first();
+
+                    if (!content.length) {
+                        window.location.href = url;
+                        return;
+                    }
+
+                    $('#ajax-list-result').html(content);
+                    initAjaxListTable();
+                    $('html, body').animate({scrollTop: $('#ajax-list-result').offset().top - 80}, 250);
+                },
+                error: function () {
+                    $('#ajax-list-result').html('<div class="alert alert-danger">Erreur pendant le chargement de la liste.</div>');
+                },
+                complete: function () {
+                    hideLoader();
+                    $('.modal').modal('hide');
+                }
+            });
+        }
+
+        $(function () {
+            $('#monaccordeon').on('click', 'a[href]', function (e) {
+                var url = $(this).attr('href');
+                if (url && url.charAt(0) !== '#' && isAjaxListUrl(url)) {
+                    e.preventDefault();
+                    loadListAjax(url);
+                }
+            });
+
+            $('#choix_level_form').on('submit', function (e) {
+                var url = $(this).attr('action') + '?' + $(this).serialize();
+                if (isAjaxListUrl(url)) {
+                    e.preventDefault();
+                    loadListAjax(url);
+                }
+            });
+
+            $('#check_list_pay_form, #check_list_form, #check_list_form_bourse, #check_list_form_acces, #check_list_form_accesok').on('submit', function (e) {
+                var url = $(this).attr('action') + '?' + $(this).serialize();
+                if (isAjaxListUrl(url)) {
+                    e.preventDefault();
+                    loadListAjax(url);
+                }
+            });
+        });
     </script>
 @endsection
 

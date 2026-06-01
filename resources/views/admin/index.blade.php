@@ -202,6 +202,15 @@
             </div>
 
         </div>
+        <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
+            <div class="div-square">
+                <a href="{{url('/admin/journal-operations')}}" >
+                    <i class="fa fa-history fa-5x"></i>
+                    <h4>Journal des operations</h4>
+                </a>
+            </div>
+
+        </div>
     </div>
 
 @endsection

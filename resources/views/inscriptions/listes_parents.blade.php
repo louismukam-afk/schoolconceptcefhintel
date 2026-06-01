@@ -200,7 +200,8 @@
 
         $('#idTableListe').dataTable( {
             dom: 'Bfrtip',
-            pageLength:5000,
+            pageLength:50,
+            deferRender: true,
             buttons: [
                 //'copy', 'csv', 'excel', 'pdf', 'print'
                 {

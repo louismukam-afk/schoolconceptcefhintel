@@ -375,6 +375,7 @@ class enregistrementController extends Controller {
             $inscription = inscription::with('classe.niveau', 'nniveau.cycle')
                 ->where('id_eleve', '=', $id)
                 ->where('annee_scolaire', '=', \session('year'))
+                ->where('desinscrire', '=', 0)
                 ->first();
 
 	        if ($inscription) {

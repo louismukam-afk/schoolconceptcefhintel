@@ -20,6 +20,18 @@
                 </div>
 
             @endif
+            @if(isset($sync_success))
+                <div class="alert alert-success">
+                    Synchronisation effectuee : {{$sync_success}} routes analysees.
+                </div>
+            @endif
+
+            <form action="{{route('sync_actions_routes')}}" method="POST" class="pull-right" style="margin-top: 10px">
+                <input type="hidden" name="_token" value="{{csrf_token()}}">
+                <button class="btn btn-info" type="submit">
+                    <span class="fa fa-refresh"></span> Synchroniser les routes
+                </button>
+            </form>
 
             <form action="{{route('update_actions')}}" class="form" method="POST" id="update-actions-form">
                 <input type="hidden" name="id" value="{{$user->id}}">
@@ -101,6 +113,7 @@
                                    <span class="user-action admin-check text-danger"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_STUDENT_SUBCRIPTION_DELETE}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_STUDENT_SUBCRIPTION_DELETE, $actions_array)) checked @endif> @lang('admin.del') {{trans('admin.inscriptions')}}</span>
                                    <span class="user-action admin-check text-danger"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, $actions_array)) checked @endif> @lang('admin.edit') {{trans('admin.status_eleve')}}</span>
                                    <span class="user-action admin-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_SCHOOL_YEAR_CU}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_SCHOOL_YEAR_CU, $actions_array)) checked @endif> @lang('admin.edit') {{trans('admin.year')}}</span>
+                                   <span class="user-action admin-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_OPERATION_LOG}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_OPERATION_LOG, $actions_array)) checked @endif> Journal des operations</span>
                                </div>
 
                            </fieldset>
@@ -305,6 +318,42 @@
 
                 </div>
 
+                @if(isset($synced_routes) && count($synced_routes) > 0)
+                    <legend class="text-uppercase " style="margin-top: 15px">Routes synchronisees</legend>
+                    <div class="col-md-12 alert alert-info">
+                        <p>
+                            Les routes ci-dessous sont detectees automatiquement depuis le fichier de routes.
+                            Les routes rattachees au middleware action utilisent leur permission existante.
+                        </p>
+                        <table class="table table-bordered table-condensed table-striped" id="synced-routes-table">
+                            <thead>
+                            <tr>
+                                <th>Autoriser</th>
+                                <th>Operation</th>
+                                <th>Methode</th>
+                                <th>Route</th>
+                                <th>Controleur</th>
+                                <th>Action permission</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($synced_routes as $route)
+                                <tr>
+                                    <td>
+                                        <input name="actions[]" type="checkbox" value="{{$route->permission_action}}" @if(in_array($route->permission_action, $actions_array)) checked @endif>
+                                    </td>
+                                    <td>{{$route->operation_type}}</td>
+                                    <td>{{$route->method}}</td>
+                                    <td>{{$route->uri}}</td>
+                                    <td>{{$route->controller_action}}</td>
+                                    <td>{{$route->permission_action}}</td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
             <div class="row">
                 <div class="col-md-12">
                     <input type="submit" class="btn btn-primary"  value="@lang('admin.confirmer')" >
@@ -313,6 +362,12 @@
 
             </form>
         </div>
+    <script>
+        $('#synced-routes-table').dataTable({
+            pageLength: 50,
+            order: [[3, 'asc']]
+        });
+    </script>
 @endsection
 
 @section('breadcrumb')

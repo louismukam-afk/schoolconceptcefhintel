@@ -72,6 +72,13 @@
                         </select>
 
                     </div>
+                    <div class="form-group">
+                        <label for="edit_type_scolarite">{{  trans('admin.type_scolarite')  }} : </label>
+                        <select form="edit_inscription_form" id="edit_type_scolarite" name="type_scolarite" class="form-control" required>
+                            <option value="0" @if(intval($inscription->type_scolarite)==0) selected @endif>{{ trans('admin.ancien') }}</option>
+                            <option value="1" @if(intval($inscription->type_scolarite)==1) selected @endif>{{ trans('admin.nouveau') }}</option>
+                        </select>
+                    </div>
                         <div class="form-group">
                             <label>{{trans('admin.matricule')}} : (@lang('admin.no_matricule'))</label>
                             <input type="text" name="matricule"  class="form-control"  value="{{old('matricule')}}">

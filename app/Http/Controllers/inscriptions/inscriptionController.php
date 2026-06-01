@@ -34,7 +34,9 @@ class inscriptionController extends Controller {
 
 public function index()
   {
-        $nb_eleve=inscription::whereAnneeScolaire(\session('year'))->get()->count();
+        $nb_eleve=inscription::whereAnneeScolaire(\session('year'))
+            ->where('desinscrire', '=', 0)
+            ->count();
 
         return view('inscriptions/index',["nb_eleves"=>$nb_eleve]);
   }
@@ -160,7 +162,7 @@ public function index()
        $annee_scolaire=session('year');
        $today=date('Y-m-d');
        $capacite_classe=classe::find($id_classe)->capacite;
-       $nb_eleve_classe=inscription::whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=?',[$id_classe,$id_nniveau,$annee_scolaire])->get()->count();
+       $nb_eleve_classe=inscription::whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=? and desinscrire=0',[$id_classe,$id_nniveau,$annee_scolaire])->count();
        //echo $nb_eleve_classe.'   '.$capacite_classe;
        $classe = classe::find($id_classe);
 
@@ -179,11 +181,32 @@ public function index()
             session(['custom_error'=>trans('inscription.full_classe')]);
             return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
        }
-       $test=inscription::whereRaw("id_eleve=?  and annee_scolaire=?",[$id_eleve,$annee_scolaire])->get()->first();
+       $test=inscription::whereRaw("id_eleve=?  and annee_scolaire=?",[$id_eleve,$annee_scolaire])->first();
 
        if($test!=null){
-           session(['custom_error'=>trans('inscription.deja_inscrit')]);
-           return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
+           if (intval($test->desinscrire) === 0) {
+               session(['custom_error'=>trans('inscription.deja_inscrit')]);
+               return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
+           }
+
+           $test->id_classe=$id_classe;
+           $test->id_cycle=$id_cycle;
+           $test->id_nniveau=$id_nniveau;
+           $test->date_inscription=$today;
+           $test->type_scolarite=$type_scolarite;
+           $test->montant=$montant;
+           $test->lettre = $lettre;
+           $test->mode_paye = $mode_paye;
+           $test->ref_versement = $ref;
+           $test->desinscrire = 0;
+
+           $current_user = \Auth::user();
+           $test->id_last_editor = $current_user->id;
+           $test->edition_details = 'reactivation inscription, classe =' . $id_classe . ', cycle = ' . $id_cycle . ', nniveau = ' . $id_nniveau . ', montant = ' . $montant . ', type_scolarite = ' . $type_scolarite;
+           $test->save();
+
+           session(['success'=>true]);
+           return redirect()->action('inscriptions\inscriptionController@search') ;
        }
        $i=new inscription();
        $i->id_eleve=$id_eleve;
@@ -303,7 +326,11 @@ public function index()
         $nniveau=NNiveau::all();
         $i=inscription::whereAnneeScolaire(\session('year'))
             ->where('id_eleve','=',$id_eleve)
+            ->where('desinscrire', '=', 0)
             ->first();
+        if($i == null) {
+            return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
+        }
         $values= array('titre'=>trans('inscription.title_search_register'));
         $values['classes']=$c;
         $values['cycles']=$cy;
@@ -397,27 +424,49 @@ public function index()
             'classe'=>'required',
             'cycle'=>'required|numeric',
             'nniveau'=>'required|numeric',
+            'type_scolarite' => 'required|numeric',
         ]) ;
         $update=true;
         $id_eleve=$req->input('id_eleve');
         $id_classe=$req->input('classe');
         $id_cycle=$req->input('cycle');
         $id_nniveau=$req->input('nniveau');
+        $type_scolarite=$req->input('type_scolarite');
         $annee_scolaire=session('year');
         $capacite_classe=classe::find($id_classe)->capacite;
-        $nb_eleve_classe=inscription::whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=?',[$id_classe,$id_nniveau,$annee_scolaire])->get()->count();
+        $nb_eleve_classe=inscription::whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=? and id_eleve<>? and desinscrire=0',[$id_classe,$id_nniveau,$annee_scolaire,$id_eleve])->count();
         //echo $nb_eleve_classe.'   '.$capacite_classe;
         if($nb_eleve_classe>=$capacite_classe){
             session(['custom_error'=>trans('inscription.full_classe')]);
-            return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
+            return redirect()->action('inscriptions\inscriptionController@edit',['id_eleve'=>$id_eleve]);
         }
 
         $i=inscription::whereAnneeScolaire(\session('year'))
             ->where('id_eleve','=',$id_eleve)
+            ->where('desinscrire', '=', 0)
             ->first();
+
+        if($i == null) {
+            session(['custom_error'=>trans('inscription.deja_inscrit')]);
+            return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
+        }
+
+        $classe = classe::find($id_classe);
+        $scolarite = scolarite::where('id_cycle', '=', $id_cycle)
+            ->where('id_niveau', '=', $classe->niveau->id)
+            ->where('type_scolarite', '=', $type_scolarite)
+            ->first();
+
+        if (!$scolarite) {
+            return redirect(URL::previous())
+                ->withErrors(['no_scolarite' => trans('admin.scolarite_not_set')])
+                ->withInput();
+        }
+
         $i->id_classe=$id_classe;
         $i->id_cycle=$id_cycle;
         $i->id_nniveau=$id_nniveau;
+        $i->type_scolarite=$type_scolarite;
 
         $current_user = \Auth::user();
         $i->id_last_editor = $current_user->id;
@@ -500,9 +549,14 @@ public function index()
 
     
 		$i=inscription::whereAnneeScolaire(\session('year'))
-            ->where('id_eleve','=',$id_eleve)->first();
-	     	$i->desinscrire=1;
-	     	$i->save();
+            ->where('id_eleve','=',$id_eleve)
+            ->where('desinscrire', '=', 0)
+            ->first();
+        if($i != null) {
+            $i->desinscrire=1;
+            $i->id_last_editor = \Auth::user()->id;
+            $i->save();
+        }
         return redirect()->action('inscriptions\listesController@index') ;
 
 	}

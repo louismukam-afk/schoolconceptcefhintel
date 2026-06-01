@@ -62,6 +62,8 @@ Route::group(['middleware'=>'auth'],function (){
 
               Route::get('admin/actions/{id}',['middleware' => 'action', 'action' => Action::ACTION_ADMIN_USER_ACTION,'uses'=>'admin\actionController@index','as'=>'action_management']);
             Route::post('admin/actions/update',['middleware' => 'action', 'action' => Action::ACTION_ADMIN_USER_ACTION_CU,'uses'=>'admin\actionController@update','as'=>'update_actions']);
+            Route::post('admin/actions/sync-routes',['middleware' => 'action', 'action' => Action::ACTION_ADMIN_USER_ACTION_CU,'uses'=>'admin\actionController@syncRoutes','as'=>'sync_actions_routes']);
+            Route::get('/admin/journal-operations', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_OPERATION_LOG, 'uses' => 'admin\operationLogController@index']);
 
 
             Route::post('/inscriptions/payement/update', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_PAYMENT_UPDATE,'uses'=>'inscriptions\payementController@update','as'=>'update_payement']);
@@ -365,11 +367,17 @@ Route::group(['middleware'=>'auth'],function (){
 
             });
 
-    Route::group(['prefix' => 'admin/jours'], function () {
+    Route::group(['prefix' => 'admin/jours', 'middleware' => 'action', 'action' => Action::ACTION_ADMIN_CLASS_SETTINGS], function () {
 
         Route::get('/', 'admin\jourController@index');
+    });
+
+    Route::group(['prefix' => 'admin/jours', 'middleware' => 'action', 'action' => Action::ACTION_ADMIN_CLASS_SETTINGS_CU], function () {
         Route::post('/store', 'admin\jourController@store');
         Route::post('/update', 'admin\jourController@update');
+    });
+
+    Route::group(['prefix' => 'admin/jours', 'middleware' => 'action', 'action' => Action::ACTION_ADMIN_CLASS_SETTINGS_DELETE], function () {
         Route::get('/destroy/{id}', 'admin\jourController@destroy');
 
     });
@@ -742,10 +750,10 @@ Route::group(['middleware'=>'auth'],function (){
     ////routes pour les titulaires
 
 
-            Route::get('/personnel/titulaire', 'personnel\titulaireController@index');
-            Route::get('/personnel/titulaire/destroy/{id}', 'personnel\titulaireController@destroy');
-            Route::post('/personnel/titulaire/store', 'personnel\titulaireController@store');
-            Route::post('/personnel/titulaire/update', 'personnel\titulaireController@update');
+            Route::get('/personnel/titulaire', ['middleware' => 'action', 'action' => Action::ACTION_STAFF_WORKER, 'uses' => 'personnel\titulaireController@index']);
+            Route::get('/personnel/titulaire/destroy/{id}', ['middleware' => 'action', 'action' => Action::ACTION_STAFF_WORKER_DELETE, 'uses' => 'personnel\titulaireController@destroy']);
+            Route::post('/personnel/titulaire/store', ['middleware' => 'action', 'action' => Action::ACTION_STAFF_WORKER_CU, 'uses' => 'personnel\titulaireController@store']);
+            Route::post('/personnel/titulaire/update', ['middleware' => 'action', 'action' => Action::ACTION_STAFF_WORKER_CU, 'uses' => 'personnel\titulaireController@update']);
 
 
     //pour les  abscences et retards
