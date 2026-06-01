@@ -149,11 +149,12 @@
                 <tr>
                     <th style="width: 8%">Date</th>
                     <th style="width: 9%">Utilisateur</th>
+                    <th style="width: 10%">Operation</th>
                     <th style="width: 8%">Methode</th>
-                    <th style="width: 20%">Route</th>
-                    <th style="width: 24%">URL</th>
+                    <th style="width: 18%">Route</th>
+                    <th style="width: 22%">URL</th>
                     <th style="width: 6%">Statut</th>
-                    <th style="width: 25%">Donnees</th>
+                    <th style="width: 27%">Donnees</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -165,6 +166,7 @@
                     <tr>
                         <td class="operation-date">{{str_replace(' ', "\n", $log->created_at)}}</td>
                         <td>{{$log->user_name}}</td>
+                        <td>{{ucfirst($log->operation_type)}}</td>
                         <td><span class="method-badge">{{$log->method}}</span></td>
                         <td>{{$routeLabel}}</td>
                         <td>{{$urlLabel}}</td>
@@ -174,7 +176,7 @@
                 @endforeach
                 @if(count($logs) <= 0)
                     <tr>
-                        <td colspan="7" class="text-center">Aucune operation trouvee pour cette periode.</td>
+                        <td colspan="8" class="text-center">Aucune operation trouvee pour cette periode.</td>
                     </tr>
                 @endif
                 </tbody>
