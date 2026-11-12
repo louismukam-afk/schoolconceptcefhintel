@@ -5,3 +5,12 @@
 storage/*
 /vendor
 /.idea
+
+# Local credentials, database dumps and runtime files
+.env.*
+!.env.example
+/gitkraken_rsa
+/gitkraken_rsa.pub
+/*.sql
+/*.zip
+*.log
