@@ -62,7 +62,7 @@ public function index()
         $idCampus = $this->currentCampusId();
         $campus = $this->currentCampus();
 
-        $rows = DB::table('inscription as i')
+        $rows = DB::table('inscription as i')->whereRaw($this->formationSessionVisibilitySql('i.id_formation_session'))
             ->leftJoin('cycle as cy', 'i.id_cycle', '=', 'cy.id')
             ->leftJoin('classe as cl', 'i.id_classe', '=', 'cl.id')
             ->leftJoin('niveau as n', 'cl.id_niveau', '=', 'n.id')
@@ -180,6 +180,7 @@ public function index()
     {
         $pattern=$req->input('search');
         $e=DB::table('eleve')
+            ->whereRaw($this->formationSessionVisibilitySql('inscription.id_formation_session'))
             ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
             ->where('inscription.annee_scolaire', '=', session('year'))
             ->whereRaw($this->campusVisibilitySql('inscription.id_campus'), array($this->currentCampusId()))
@@ -241,6 +242,9 @@ public function index()
 	 */
 	public function store(Request $req)
 	{
+        if (!$this->currentFormationSessionId()) {
+            return redirect()->back()->withErrors(array('formation_session' => 'Choisissez une session de formation en haut de page avant de créer une inscription.'))->withInput();
+        }
        $this->validate($req,[
            'id_eleve'=>'required',
            'classe'=>'required',
@@ -443,6 +447,9 @@ public function index()
 
     public function importInscriptionsFromExcel(Request $req)
     {
+        if (!$this->currentFormationSessionId()) {
+            return redirect()->back()->withErrors(array('formation_session' => 'Choisissez une session de formation avant d’importer des inscriptions.'));
+        }
         $this->validate($req, array(
             'fichier_inscriptions' => 'required'
         ));
@@ -500,6 +507,9 @@ public function index()
             }
 
             $anneeScolaire = isset($data['annee_scolaire']) && trim($data['annee_scolaire']) !== '' ? trim($data['annee_scolaire']) : session('year');
+            if (preg_replace('/\s+/', '', $anneeScolaire) !== preg_replace('/\s+/', '', session('year'))) {
+                return redirect()->back()->withErrors(array('fichier_inscriptions' => 'Ligne '.$lineNumber.' : l’année doit correspondre à la session de formation sélectionnée.'));
+            }
             $existing = inscription::where('id_eleve', '=', $student->id)
                 ->where('annee_scolaire', '=', $anneeScolaire)
                 ->where('id_campus', '=', $idCampus)
@@ -1540,7 +1550,7 @@ public function index()
             $matiereIds[] = $matiere->id_matiere;
         }
 
-        $noteQuery = DB::table('note')
+        $noteQuery = DB::table('note')->whereRaw($this->formationSessionVisibilitySql('note.id_formation_session'))
             ->where('id_eleve', '=', $idEleve)
             ->where('annee_scolaire', '=', $inscriptionItem->annee_scolaire)
             ->whereIn('id_matiere', $matiereIds);

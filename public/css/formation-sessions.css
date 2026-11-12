@@ -1,0 +1,5 @@
+.formation-session-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 14px; background: #f5f5f5; color: #222; clear: both; }
+.formation-session-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.formation-session-form label { margin: 0; }
+.formation-session-form select { color: #222; background: white; border: 1px solid #bbb; padding: 5px; max-width: 100%; }
+@media print { .formation-session-controls { display: none !important; } }

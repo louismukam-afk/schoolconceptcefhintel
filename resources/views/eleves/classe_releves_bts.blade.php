@@ -6,13 +6,13 @@
             <span class="glyphicon glyphicon-home"></span> Accueil eleves
         </a>
         <a href="{{ url('/eleves/releves_bts/historique') }}" class="btn btn-warning">
-            <span class="glyphicon glyphicon-folder-open"></span> Historique des releves BTS
+            <span class="glyphicon glyphicon-folder-open"></span> Historique des relevés CEF
         </a>
         <a href="javascript:history.back();" class="btn btn-info">
             <span class="glyphicon glyphicon-arrow-left"></span> Retour
         </a>
     </div>
-    <h4>Choix de la filière et de la spécialité</h4>
+    <h4>Liste des spécialités CEF</h4>
 
     <p class="text-muted">
         Année académique : {{ session('year') }}.
@@ -113,7 +113,7 @@
 
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal">x</button>
-                    <h4 class="modal-title">Génération sauvegardée des relevés BTS</h4>
+                    <h4 class="modal-title">Génération sauvegardée des relevés CEF</h4>
                 </div>
 
                 <div class="modal-body">
@@ -362,6 +362,6 @@
     </li>
 
     <li class="active">
-        <strong>@lang('admin.choix_classe')</strong>
+        <strong>Liste des spécialités CEF</strong>
     </li>
 @endsection

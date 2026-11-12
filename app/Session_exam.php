@@ -26,6 +26,17 @@ class Session_exam extends Model {
         return $this->belongsTo(TutelleAcademique::class, 'id_tutelle');
     }
 
+    // Sessions created before tutelles were introduced remain usable.
+    public function scopeForTutelleOrLegacy($query, $idTutelle)
+    {
+        return $query->where(function($sessions) use ($idTutelle) {
+            $sessions->whereNull('id_tutelle');
+            if($idTutelle) {
+                $sessions->orWhere('id_tutelle', '=', $idTutelle);
+            }
+        });
+    }
+
     public function note()
     {
         return $this->hasMany(note::class, 'id_session');

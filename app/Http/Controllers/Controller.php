@@ -27,6 +27,21 @@ abstract class Controller extends BaseController {
         }
     }
 
+    protected function currentFormationSessionId()
+    {
+        return \gesecole\Services\FormationSessionContext::selectedId();
+    }
+
+    protected function formationSessionVisibilitySql($column = 'id_formation_session', $year = null)
+    {
+        return \gesecole\Services\FormationSessionContext::sql($column, $year);
+    }
+
+    protected function formationSessionSelect($sql, $bindings = array())
+    {
+        return \DB::select(\gesecole\Services\FormationSessionContext::filterSelectSql($sql), $bindings);
+    }
+
     protected function currentCampusId()
     {
         $id = session('campus_id');

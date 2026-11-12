@@ -21,9 +21,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class note extends Model {
 
+    use \gesecole\Traits\HasFormationSession;
+
 	protected  $table='note';
 
-    public $fillable=['id_matiere','id_eleve','note','sequence','annee_scolaire','id_campus','id_classe',
+    public $fillable=['id_formation_session','id_matiere','id_eleve','note','sequence','annee_scolaire','id_campus','id_classe',
         'id_classe_matiere',
         'id_session',
         'id_creator',

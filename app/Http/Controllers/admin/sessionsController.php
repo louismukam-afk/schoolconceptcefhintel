@@ -96,7 +96,7 @@ class sessionsController extends Controller {
             ->get();*/
         $sessionsQuery = Session_exam::where('id_classe_matiere', $id_classe_matiere);
         if($this->sessionExamHasTutelle() && $selectedTutelle) {
-            $sessionsQuery->where('id_tutelle', '=', $selectedTutelle);
+            $sessionsQuery->forTutelleOrLegacy($selectedTutelle);
         }
         if($this->sessionExamHasTutelle()) {
             $sessionsQuery->with('tutelle');
@@ -149,10 +149,8 @@ class sessionsController extends Controller {
         $existingSessions = 0;
         if(count($programmeIds) > 0) {
             $existingQuery = Session_exam::whereIn('id_classe_matiere', $programmeIds)->where('annee_academique', $annee);
-            if($this->sessionExamHasTutelle() && $selected['id_tutelle']) {
-                $existingQuery->where('id_tutelle', '=', $selected['id_tutelle']);
-            } elseif($this->sessionExamHasTutelle()) {
-                $existingQuery->whereNull('id_tutelle');
+            if($this->sessionExamHasTutelle()) {
+                $existingQuery->forTutelleOrLegacy($selected['id_tutelle']);
             }
             $existingSessions = $existingQuery->count();
         }
@@ -220,33 +218,30 @@ class sessionsController extends Controller {
 
         $data = $this->sessionPercentagesFromRequest($request);
         $created = 0;
-        $updated = 0;
+        $preserved = 0;
 
-        DB::transaction(function() use ($programmes, $selected, $data, &$created, &$updated) {
+        DB::transaction(function() use ($programmes, $selected, $data, &$created, &$preserved) {
             foreach($programmes as $programme) {
                 $sessionQuery = Session_exam::where('id_classe_matiere', '=', $programme->id)
                     ->where('annee_academique', '=', $selected['annee_academique']);
 
-                if($this->sessionExamHasTutelle() && $selected['id_tutelle']) {
-                    $sessionQuery->where('id_tutelle', '=', $selected['id_tutelle']);
-                } elseif($this->sessionExamHasTutelle()) {
-                    $sessionQuery->whereNull('id_tutelle');
+                if($this->sessionExamHasTutelle()) {
+                    $sessionQuery->forTutelleOrLegacy($selected['id_tutelle']);
                 }
 
-                $session = $sessionQuery->first();
-
-                if(!$session) {
-                    $session = new Session_exam();
-                    $session->id_classe_matiere = $programme->id;
-                    $session->id_matiere = $programme->id_matiere;
-                    $session->annee_academique = $selected['annee_academique'];
-                    if($this->sessionExamHasTutelle()) {
-                        $session->id_tutelle = $selected['id_tutelle'] ? $selected['id_tutelle'] : null;
-                    }
-                    $created++;
-                } else {
-                    $updated++;
+                if($sessionQuery->exists()) {
+                    $preserved++;
+                    continue;
                 }
+
+                $session = new Session_exam();
+                $session->id_classe_matiere = $programme->id;
+                $session->id_matiere = $programme->id_matiere;
+                $session->annee_academique = $selected['annee_academique'];
+                if($this->sessionExamHasTutelle()) {
+                    $session->id_tutelle = $selected['id_tutelle'] ? $selected['id_tutelle'] : null;
+                }
+                $created++;
 
                 $this->fillSessionPercentages($session, $data);
                 $this->prepareSessionExamId($session);
@@ -254,7 +249,7 @@ class sessionsController extends Controller {
             }
         });
 
-        session(['global_session_success' => $created.' session(s) creee(s), '.$updated.' session(s) mise(s) a jour.']);
+        session(['global_session_success' => $created.' session(s) creee(s), '.$preserved.' matiere(s) avec sessions existantes conservees sans modification.']);
 
         return redirect()->to(url('/admin/sessions/global?'.$this->globalQueryString($selected)));
     }

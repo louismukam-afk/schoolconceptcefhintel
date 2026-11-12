@@ -27,9 +27,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class inscription extends Model {
 
+    use \gesecole\Traits\HasFormationSession;
+
 	protected  $table='inscription';
 
-    public $fillable=['date_inscription','id_eleve','id_nniveau','id_classe','id_cycle','id_scolarite','annee_scolaire','type_scolarite','montant','lettre','mode_paye','ref_versement','desinscrire','id_campus','operation_source','id_caisse','id_banque','numero_versement','reference_operation','demande_operation','id_creator','id_last_editor','edition_details'];
+    public $fillable=['id_formation_session','date_inscription','id_eleve','id_nniveau','id_classe','id_cycle','id_scolarite','annee_scolaire','type_scolarite','montant','lettre','mode_paye','ref_versement','desinscrire','id_campus','operation_source','id_caisse','id_banque','numero_versement','reference_operation','demande_operation','id_creator','id_last_editor','edition_details'];
 
 
     public function classe(){

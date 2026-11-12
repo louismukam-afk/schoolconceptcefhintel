@@ -22,6 +22,11 @@ Route::group(['middleware'=>'auth'],function (){
         Route::get('home', 'WelcomeController@index');
         Route::get('/select-campus', 'WelcomeController@selectCampus');
         Route::post('/select-campus', 'WelcomeController@setCampus');
+        Route::post('/select-formation-session', 'WelcomeController@selectFormationSession');
+        Route::get('/admin/formation-sessions', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_SCHOOL_YEAR_CU, 'uses' => 'admin\formationSessionController@index']);
+        Route::post('/admin/formation-sessions', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_SCHOOL_YEAR_CU, 'uses' => 'admin\formationSessionController@store']);
+        Route::post('/admin/formation-sessions/inscriptions/{id}', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_SCHOOL_YEAR_CU, 'uses' => 'admin\formationSessionController@assignInscription']);
+        Route::post('/admin/formation-sessions/{id}', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_SCHOOL_YEAR_CU, 'uses' => 'admin\formationSessionController@update']);
         Route::get('/admin/nniveaux/get/{id}', 'admin\nniveauController@get');
         Route::get('/admin/cycles/get-all', ['uses' => 'admin\cycleController@getAll', 'as' => 'get_all_cycles']);
 

@@ -23,9 +23,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class payement extends Model {
 
+    use \gesecole\Traits\HasFormationSession;
+
     protected $table='payement';
 
-    public $fillable=['id_eleve','annee_scolaire','date_payement','montant','motif','numero','lettre','mode_paye','ref_versement','type','id_inscription','desinscrire','id_campus','operation_source','id_caisse','id_banque','numero_versement','reference_operation','demande_operation','id_creator','id_last_editor','edition_details'];
+    public $fillable=['id_formation_session','id_eleve','annee_scolaire','date_payement','montant','motif','numero','lettre','mode_paye','ref_versement','type','id_inscription','desinscrire','id_campus','operation_source','id_caisse','id_banque','numero_versement','reference_operation','demande_operation','id_creator','id_last_editor','edition_details'];
 
 
 

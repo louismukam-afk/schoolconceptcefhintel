@@ -80,19 +80,37 @@ class WelcomeController extends Controller {
         return redirect()->to(url('/'));
     }
 
-	public function editYear(Request $req){
-        $this->validate($req,[
-            'first_year'=>'required|numeric',
-            'second_year'=>'required|numeric',
-        ]);
-        $fy=$req->input('first_year');
-        $sy=$req->input('second_year');
-        $school_year=$fy.'-'.$sy;
-        $p=parametres::whereNom('annee_scolaire')->get()->first();
-        $p->valeur=$school_year;
-        $p->save();
-        session(['year'=>$p->valeur]);
+    public function editYear(Request $req)
+    {
+        $this->validate($req, array('first_year' => 'required|integer|min:2017|max:2099', 'second_year' => 'required|integer'));
+        try {
+            $year = \gesecole\FormationSession::normalizeYear($req->input('first_year').'-'.$req->input('second_year'));
+        } catch (\InvalidArgumentException $e) {
+            return redirect()->back()->withErrors(array('second_year' => $e->getMessage()))->withInput();
+        }
+        DB::transaction(function() use ($year) {
+            \gesecole\FormationSession::ensureDefaults($year);
+            $parameter = parametres::firstOrNew(array('nom' => 'annee_scolaire'));
+            $parameter->valeur = $year;
+            $parameter->save();
+        });
+        session(array('year' => $year));
+        session()->forget('formation_session_id');
         return redirect()->to(url('/'));
+    }
+
+    public function selectFormationSession(Request $request)
+    {
+        $this->validate($request, array('id_formation_session' => 'integer|min:1'));
+        $id = $request->input('id_formation_session');
+        if (!$id) {
+            session()->forget('formation_session_id');
+        } else {
+            $formationSession = \gesecole\FormationSession::forYear(session('year'))->where('id', '=', $id)->first();
+            if (!$formationSession) { abort(404); }
+            session(array('formation_session_id' => $formationSession->id));
+        }
+        return redirect()->back();
     }
     public function blk(){
 	    $p=parametres::firstOrNew(['nom'=>'auth']);

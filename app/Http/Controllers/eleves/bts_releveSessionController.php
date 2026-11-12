@@ -34,7 +34,7 @@ class bts_releveSessionController extends Controller {
 
     public function index()
     {
-        $values = array('titre' => trans('admin.releve_notes'));
+        $values = array('titre' => 'Liste des spécialités CEF');
         $values['classes'] = classe::orderBy('nom')->get();
         $values['cycles'] = cycle::all();
         $values['niveaux'] = niveau::all();
@@ -68,7 +68,7 @@ class bts_releveSessionController extends Controller {
         $classe = $idClasse ? classe::find($idClasse) : null;
 
         return view('eleves/releves_bts_historique', array(
-            'titre' => 'Historique des releves BTS',
+            'titre' => 'Historique des relevés CEF',
             'generations' => $query->get(),
             'classe' => $classe,
             'cycle' => $request->input('cycle') ? cycle::find($request->input('cycle')) : null,
@@ -161,7 +161,7 @@ public function generate(Request $request)
         $generation->delete();
 
         return redirect()->to('/eleves/releves_bts/historique')
-            ->with('success', 'Historique de releve BTS supprime avec succes.');
+            ->with('success', 'Historique de relevé CEF supprimé avec succès.');
     }
 
     private function validateContext(Request $request)
@@ -191,6 +191,7 @@ public function generate(Request $request)
         $annee = $context['annee'];
 
         $eleves = DB::table('eleve as e')
+            ->whereRaw($this->formationSessionVisibilitySql('i.id_formation_session'))
             ->join('inscription as i', 'i.id_eleve', '=', 'e.id')
             ->where('i.annee_scolaire', $annee)
             ->where('i.id_classe', $idClasse)

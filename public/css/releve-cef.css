@@ -1,0 +1,59 @@
+/* CEF annual transcript: keep print styles independent of application tables. */
+* { box-sizing: border-box; }
+body.cef-transcripts { margin: 0; background: #e9e9e9; color: #000; font-family: Arial, Helvetica, sans-serif; }
+.cef-toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 16px; }
+.cef-button { display: inline-block; padding: 9px 14px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; font: 14px Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.cef-button.is-active { background: #134c85; border-color: #134c85; color: #fff; }
+.cef-button.cef-print { background: #f5b544; border-color: #d59b35; }
+.cef-button:focus-visible { outline: 3px solid #134c85; outline-offset: 3px; }
+.cef-sheet { width: 210mm; min-height: 297mm; margin: 0 auto 16px; padding: 8mm 4mm; background: #fff; font-size: 9pt; line-height: 1.25; box-shadow: 0 1px 6px #0002; }
+.cef-sheet p { margin: 0; }
+.cef-official-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 3mm; }
+.cef-official-column { width: 39%; text-align: center; font-size: 9pt; line-height: 1.35; }
+.cef-logo { width: 19%; padding-top: 2mm; text-align: center; }
+.cef-logo img { display: block; width: 26mm; height: 20mm; object-fit: contain; margin: 0 auto; }
+.cef-school-name { text-align: center; font-size: 14pt; line-height: 1.2; font-weight: 800; border-bottom: 4px double #c00; padding: 0 0 1mm; }
+.cef-transcript-title { text-align: center; margin: 2mm 0 5mm; font-size: 12pt; font-weight: 700; line-height: 1.3; }
+.cef-student { font-size: 9pt; line-height: 1.35; margin-bottom: 1mm; }
+.cef-student-line { display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
+.cef-student-line > span { min-width: 0; overflow-wrap: anywhere; }
+.cef-identity > span:first-child { flex: 1; }
+.cef-identity > span:last-child { flex: 0 0 auto; max-width: 35%; }
+.cef-programme { justify-content: flex-start; }
+.cef-programme > span:first-child { width: 24%; flex-shrink: 0; }
+.cef-speciality > span:first-child { flex: 1; }
+.cef-speciality > span:last-child { max-width: 43%; }
+.cef-table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 7pt; line-height: 1.15; margin: 0; }
+.cef-table th, .cef-table td { border: .3mm solid #000; text-align: center; padding: .35mm .6mm; vertical-align: middle; overflow-wrap: anywhere; }
+.cef-table thead th { font-size: 6.5pt; padding: 1mm .5mm; }
+.cef-table .cef-left { text-align: left; }
+.cef-code { width: 16%; }
+.cef-course-title { width: 28%; }
+.cef-semester { width: 9%; }
+.cef-credit { width: 10%; }
+.cef-mark { width: 10%; }
+.cef-quality { width: 9%; }
+.cef-grade { width: 8%; }
+.cef-observation { width: 10%; }
+.cef-table .cef-group th { text-align: left; background: #eee; font-size: 8pt; padding: .7mm .6mm; }
+.cef-average th, .cef-average td { font-weight: 700; }
+.cef-courses tfoot th, .cef-courses tfoot td { padding: .7mm; }
+.cef-results { margin-top: 2mm; }
+.cef-results thead th { padding: .5mm; font-size: 7pt; }
+.cef-results tbody th { font-weight: 400; }
+.cef-table .cef-key { font-size: 6.5pt; line-height: 1.35; padding: .65mm; }
+.cef-signature { width: 48%; margin: 9mm 0 0 auto; text-align: center; font-size: 9pt; line-height: 1.5; break-inside: avoid; page-break-inside: avoid; }
+.cef-empty { text-align: center; padding: 24px; }
+.cef-format-a3 .cef-sheet { width: 297mm; min-height: 420mm; }
+@media screen and (max-width: 800px) { main { overflow-x: auto; } .cef-sheet { margin-left: 0; } }
+@media print {
+    html, body.cef-transcripts { background: #fff; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cef-toolbar { display: none !important; }
+    .cef-sheet, .cef-format-a3 .cef-sheet { width: 100%; min-height: 0; margin: 0; padding: 0; box-shadow: none; page-break-after: always; break-after: page; }
+    .cef-sheet:last-child { page-break-after: auto; break-after: auto; }
+    .cef-header, .cef-student, .cef-results, .cef-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .cef-courses thead { display: table-header-group; }
+    .cef-courses tfoot { display: table-row-group; }
+    .cef-group { break-after: avoid; page-break-after: avoid; }
+    .cef-average { break-before: avoid; page-break-before: avoid; }
+}

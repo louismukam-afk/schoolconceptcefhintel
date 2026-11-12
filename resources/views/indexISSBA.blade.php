@@ -74,6 +74,7 @@
             height: 0;
         }
     </style>
+    <link rel="stylesheet" href="{{ URL::asset('css/formation-sessions.css') }}">
 </head>
 
 
@@ -130,6 +131,7 @@ if(session('nom_etab')==null){
                     <a href="{{ url('/auth/logout') }}">{{  trans('admin.logout')  }}</a>
                 </span>
                 <div ><span class="annee">{{  trans('admin.year')  }} <span>{{  session('year') }}</span> <a data-toggle="modal"  href="#change-year" class="btn btn-success btn-xs">{{  trans('admin.edit')  }}</a></span></div>
+                @include('formation_session_selector')
                 <div class="langage ">
                     <div class="lang dropdown"><a href="#" data-toggle="dropdown" class="dropdown-toggle"><strong style="color: white">@lang('admin.langage') :</strong> @if(App::getLocale()=='fr')Francais @else English @endif <span class="caret"></span></a>
                     <ul class="dropdown-menu navbar-inverse">
@@ -160,7 +162,7 @@ if(session('nom_etab')==null){
 
                                 <div class="form-group">
                                     <div class="row" style="text-align: center">
-                                        <div class="col-md-2"><input type="text" name="first_year" placeholder="2017" class="form-control"></div> <span class="col-md-1 " style="font-size: 20px;font-weight: 600;"> - </span><div class="col-md-2"><input class="form-control" type="text" name="second_year" placeholder="2018" ></div>
+                                        <div class="col-md-2"><input type="number" min="2017" max="2099" required name="first_year" placeholder="2017" class="form-control"></div> <span class="col-md-1 " style="font-size: 20px;font-weight: 600;"> - </span><div class="col-md-2"><input class="form-control" type="number" min="2018" max="2100" required name="second_year" placeholder="2018" ></div>
                                     </div>
 
                                 </div>

@@ -24,7 +24,7 @@
             <div class="div-square">
                 <a href="{{URL::to('/eleves/releves_bts/')}}">
                     <i class="fa fa-file-text-o fa-5x"></i>
-                    <h4>Releves de notes BTS par session</h4>
+                    <h4>Relevés de notes CEF par session</h4>
                 </a>
             </div>
         </div>

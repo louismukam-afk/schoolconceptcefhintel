@@ -7,7 +7,7 @@
             <span class="glyphicon glyphicon-home"></span> Accueil eleves
         </a>
         <a href="{{ url('/eleves/releves_bts') }}" class="btn btn-default">
-            <span class="glyphicon glyphicon-list"></span> Page BTS
+            <span class="glyphicon glyphicon-list"></span> Liste des spécialités CEF
         </a>
         @if($classe)
             <a href="{{ url('/eleves/releves_bts/print?id='.$classe->id.'&cycle='.($cycle ? $cycle->id : '').'&nniveau='.($nniveau ? $nniveau->id : '')) }}" class="btn btn-primary">
@@ -24,10 +24,10 @@
     @endif
 
     <div class="panel panel-primary">
-        <div class="panel-heading"><strong>Historique des releves BTS</strong></div>
+        <div class="panel-heading"><strong>Historique des relevés CEF</strong></div>
         <div class="panel-body">
             <p>
-                @if($classe)<strong>Specialite :</strong> {{ $classe->nom }}@else<strong>Specialites :</strong> Toutes les specialites BTS @endif
+                @if($classe)<strong>Specialite :</strong> {{ $classe->nom }}@else<strong>Specialites :</strong> Toutes les spécialités CEF @endif
                 @if($cycle) | <strong>Cycle :</strong> {{ $cycle->nom }} @endif
                 @if($nniveau) | <strong>Niveau :</strong> {{ $nniveau->nom }} @endif
             </p>
@@ -63,7 +63,7 @@
                                     <a class="btn btn-primary btn-sm" href="{{ url('/eleves/releves_bts/generation/'.$generation->id.'/print') }}" target="_blank">
                                         <span class="glyphicon glyphicon-print"></span> Ouvrir / imprimer
                                     </a>
-                                    <a class="btn btn-danger btn-sm" href="{{ url('/eleves/releves_bts/generation/'.$generation->id.'/destroy') }}" onclick="return confirm('Supprimer cet historique de releve BTS ?');">
+                                    <a class="btn btn-danger btn-sm" href="{{ url('/eleves/releves_bts/generation/'.$generation->id.'/destroy') }}" onclick="return confirm('Supprimer cet historique de relevé CEF ?');">
                                         <span class="glyphicon glyphicon-trash"></span> Supprimer
                                     </a>
                                 </td>
@@ -73,7 +73,7 @@
                     </table>
                 </div>
             @else
-                <div class="alert alert-info">Aucun releve BTS sauvegarde.</div>
+                <div class="alert alert-info">Aucun relevé CEF sauvegarde.</div>
             @endif
         </div>
     </div>
@@ -105,6 +105,6 @@
 
 @section('breadcrumb')
     <li><strong><a href="{{url('eleves')}}">@lang('menu.gestion_notes')</a></strong></li>
-    <li><strong><a href="{{url('eleves/releves_bts')}}">@lang('admin.choix_classe')</a></strong></li>
-    <li class="active"><strong>Historique des releves BTS</strong></li>
+    <li><strong><a href="{{url('eleves/releves_bts')}}">Liste des spécialités CEF</a></strong></li>
+    <li class="active"><strong>Historique des relevés CEF</strong></li>
 @endsection

@@ -61,7 +61,8 @@ class payementController extends Controller {
         $p=payement::whereNumero($pattern)->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))->first();
         if($p==null) {
             $e = DB::table('eleve')
-                ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
+                ->whereRaw($this->formationSessionVisibilitySql('inscription.id_formation_session'))
+            ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
                 ->where('inscription.annee_scolaire', '=', session('year'))
                 ->whereRaw($this->campusVisibilitySql('inscription.id_campus'), array($this->currentCampusId()))
                 ->whereRaw('(lower(eleve.nom) LIKE ? OR lower(eleve.prenom) LIKE ? OR lower(eleve.matricule) LIKE ?)', ['%'.strtolower($pattern).'%', '%'.strtolower($pattern).'%', '%'.strtolower($pattern).'%'])
@@ -191,6 +192,7 @@ class payementController extends Controller {
             return redirect()->action('inscriptions\payementController@create',['id_eleve'=>$id_eleve]);
         }
         $p=new payement();
+        $p->id_inscription=$test->id;
         $p->annee_scolaire=$annee_scolaire;
         $p->motif=$motif;
         $p->lettre=$lettre;

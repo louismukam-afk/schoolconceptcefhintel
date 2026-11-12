@@ -136,7 +136,7 @@
             </div>
         @endif
         <div class="alert alert-warning">
-            Choisissez une tutelle avant d'appliquer. Les sessions deja existantes dans cette cible seront mises a jour pour cette tutelle, et les matieres sans session recevront une nouvelle session pour l'annee selectionnee.
+            Choisissez une tutelle avant d'appliquer. Les sessions existantes pour cette tutelle, ainsi que les anciennes sessions generiques, sont conservees avec leurs pourcentages et leurs notes. Vous pouvez continuer a y saisir des notes. Seules les matieres sans session pour l'annee selectionnee recevront une nouvelle session.
         </div>
 
         <form method="POST" action="{{ url('/admin/sessions/global/store') }}" class="panel panel-default">
