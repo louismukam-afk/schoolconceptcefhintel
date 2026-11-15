@@ -33,7 +33,7 @@ class formationSessionController extends Controller
 
     public function store(Request $request)
     {
-        $this->validate($request, array('mois_session' => 'required|integer|between:1,12', 'annee_session' => 'required|integer'));
+        $this->validate($request, array('mois_session' => 'required|integer|between:1,12', 'annee_session' => 'required|integer', 'nom' => 'string|max:150', 'type_session' => 'string|max:100'));
         $year = FormationSession::normalizeYear(session('year'));
         $firstYear = (int) substr($year, 0, 4);
         if (!preg_match('/^[0-9]{4}-[0-9]{4}$/', $year) || (int) substr($year, 5, 4) !== $firstYear + 1) {
@@ -44,16 +44,18 @@ class formationSessionController extends Controller
         if ($sessionYear !== $firstYear && $sessionYear !== $firstYear + 1) {
             return redirect()->back()->withErrors(array('annee_session' => 'Annee de session hors de l annee academique.'));
         }
-        if (FormationSession::forYear($year)->where('annee_session', '=', $sessionYear)->where('mois_session', '=', $month)->exists()) {
+        $name = trim($request->input('nom', ''));
+        if ($name === '') { $name = FormationSession::months()[$month].' '.$sessionYear; }
+        if (FormationSession::forYear($year)->whereRaw('LOWER(nom) = LOWER(?)', array($name))->exists()) {
             return redirect()->back()->withErrors(array('mois_session' => 'Cette session existe deja.'));
         }
-        FormationSession::create(array('annee_scolaire' => $year, 'annee_session' => $sessionYear, 'mois_session' => $month));
+        FormationSession::create(array('annee_scolaire' => $year, 'annee_session' => $sessionYear, 'mois_session' => $month, 'nom' => $name, 'type_session' => trim($request->input('type_session', ''))));
         return redirect()->back()->with('formation_session_success', 'Session creee.');
     }
 
     public function update(Request $request, $id)
     {
-        $this->validate($request, array('mois_session' => 'required|integer|between:1,12', 'annee_session' => 'required|integer'));
+        $this->validate($request, array('mois_session' => 'required|integer|between:1,12', 'annee_session' => 'required|integer', 'nom' => 'string|max:150', 'type_session' => 'string|max:100'));
         $formationSession = FormationSession::forYear(session('year'))->where('id', '=', $id)->first();
         if (!$formationSession) {
             abort(404);
@@ -64,10 +66,13 @@ class formationSessionController extends Controller
         if ($sessionYear !== $firstYear && $sessionYear !== $firstYear + 1) {
             return redirect()->back()->withErrors(array('annee_session' => 'Annee de session hors de l annee academique.'));
         }
-        if (FormationSession::forYear(session('year'))->where('annee_session', '=', $sessionYear)
-            ->where('mois_session', '=', $month)->where('id', '<>', $formationSession->id)->exists()) {
+        $name = trim($request->input('nom', ''));
+        if ($name === '') { $name = FormationSession::months()[$month].' '.$sessionYear; }
+        if (FormationSession::forYear(session('year'))->whereRaw('LOWER(nom) = LOWER(?)', array($name))->where('id', '<>', $formationSession->id)->exists()) {
             return redirect()->back()->withErrors(array('mois_session' => 'Cette session existe deja.'));
         }
+        $formationSession->nom = $name;
+        $formationSession->type_session = trim($request->input('type_session', ''));
         $formationSession->mois_session = $month;
         $formationSession->annee_session = $sessionYear;
         $formationSession->save();

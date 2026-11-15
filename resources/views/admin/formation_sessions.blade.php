@@ -1,8 +1,8 @@
 @extends('skeleton')
 @section('sub-content')
-<div class="col-md-8">
+<div class="col-md-12">
     <h2>Sessions de formation — {{ session('year') }}</h2>
-    <p>Sélectionnez d'abord l'année académique, à partir de 2017-2018, puis la session de formation dans les deux listes en haut de page. Les sessions Avril et Octobre sont proposées par défaut ; vous pouvez créer d'autres sessions.</p>
+    <p>Sélectionnez d'abord l'année académique, à partir de 2017-2018, puis la session de formation dans les deux listes en haut de page. Créez librement vos sessions : nom, type et période. Aucune session n'est créée automatiquement lors du changement d'année.</p>
     <p>L'option « Toutes les sessions / historique » permet de consulter aussi les anciens dossiers sans session. Le rattachement conserve les montants et les notes ; seules les données dont le lien avec l'inscription est certain sont associées automatiquement.</p>
 
     @if(session('formation_session_success'))
@@ -21,10 +21,12 @@
         <tbody>
         @foreach($sessions as $formationSession)
             <tr>
-                <td>{{ $formationSession->libelle }}</td>
+                <td>{{ $formationSession->libelle }}<br><small>{{ $formationSession->type_session }}</small></td>
                 <td>
                     <form method="POST" action="{{ url('/admin/formation-sessions/'.$formationSession->id) }}" class="form-inline">
                         <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                        <input name="nom" class="form-control" maxlength="150" placeholder="Nom de la session" required value="{{ $formationSession->libelle }}">
+                        <input name="type_session" class="form-control" maxlength="100" placeholder="Type de session" value="{{ $formationSession->type_session }}">
                         <select name="mois_session" class="form-control" required>
                             @foreach($months as $monthNumber => $monthName)
                                 <option value="{{ $monthNumber }}" {{ $formationSession->mois_session == $monthNumber ? 'selected' : '' }}>{{ $monthName }}</option>
@@ -46,6 +48,8 @@
     <h3>Creer une session</h3>
     <form method="POST" action="{{ url('/admin/formation-sessions') }}" class="form-inline">
         <input type="hidden" name="_token" value="{{ csrf_token() }}">
+        <input name="nom" class="form-control" maxlength="150" placeholder="Nom de la session" required value="">
+        <input name="type_session" class="form-control" maxlength="100" placeholder="Type : initiale, continue, rattrapage...">
         <select name="mois_session" class="form-control" required>
             <option value="">Choisir un mois</option>
             @foreach($months as $monthNumber => $monthName)

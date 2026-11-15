@@ -3,3 +3,10 @@
 .formation-session-form label { margin: 0; }
 .formation-session-form select { color: #222; background: white; border: 1px solid #bbb; padding: 5px; max-width: 100%; }
 @media print { .formation-session-controls { display: none !important; } }
+
+/* Keep the two selectors clear of the header logo and language menu. */
+@media screen and (min-width: 768px) {
+    .formation-session-controls { position: relative; padding-left: 115px; padding-right: 180px; }
+}
+.formation-session-controls ~ .langage .lang > a,
+.formation-session-controls ~ .langage .lang > a strong { color: #17415a !important; }

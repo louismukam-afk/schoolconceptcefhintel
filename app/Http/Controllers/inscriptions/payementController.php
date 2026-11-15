@@ -62,7 +62,7 @@ class payementController extends Controller {
         if($p==null) {
             $e = DB::table('eleve')
                 ->whereRaw($this->formationSessionVisibilitySql('inscription.id_formation_session'))
-            ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
+                ->join('inscription', 'eleve.id', '=', 'inscription.id_eleve')
                 ->where('inscription.annee_scolaire', '=', session('year'))
                 ->whereRaw($this->campusVisibilitySql('inscription.id_campus'), array($this->currentCampusId()))
                 ->whereRaw('(lower(eleve.nom) LIKE ? OR lower(eleve.prenom) LIKE ? OR lower(eleve.matricule) LIKE ?)', ['%'.strtolower($pattern).'%', '%'.strtolower($pattern).'%', '%'.strtolower($pattern).'%'])
@@ -90,6 +90,15 @@ class payementController extends Controller {
         $e=eleve::find($id_eleve);
         $values= array('titre'=>trans('inscription.get_payement'));
         $values['e']=$e;
+        $registration = inscription::where('id_eleve', '=', $id_eleve)
+            ->where('annee_scolaire', '=', session('year'))
+            ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))
+            ->first();
+        $values['registrationFeeProfile'] = scolarite::forInscription($registration);
+        $values['registrationPaid'] = payement::where('id_eleve', '=', $id_eleve)
+            ->where('annee_scolaire', '=', session('year'))
+            ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))
+            ->where('type', '=', 0)->sum('montant');
         $values['campus']=Campus::where('id', '=', $this->currentCampusId())->get();
         $values['campus_actif']=$this->currentCampus();
         $values['caisses']=Caisse::where('type_caisse','=','entree')->orderBy('nom')->get();
@@ -157,9 +166,10 @@ class payementController extends Controller {
 	{
         $this->validate($req,[
             'id_eleve'=>'required|numeric',
-            'montant'=>'required|numeric',
+            'montant'=>'required|numeric|min:0.01',
             'motif'=>'required',
             'operation_source'=>'required',
+            'type'=>'integer|min:-1',
         ]) ;
         $id_eleve=$req->input('id_eleve');
         $montant=$req->input('montant');
@@ -178,6 +188,7 @@ class payementController extends Controller {
 
         if( $type && $type <> 0 && $type <> Vars::INSCRIPTION_TYPE){
             $f = Frais::find($type);
+            if (!$f) { abort(422, 'Type de frais invalide.'); }
             $motif = $f->nom;
         }
 
@@ -185,7 +196,9 @@ class payementController extends Controller {
         $annee_scolaire=session('year');
         $today=date('Y-m-d');
 
-        $test=inscription::whereRaw("id_eleve=? and annee_scolaire=? and id_campus=?",[$id_eleve,$annee_scolaire,$id_campus])->get()->first();
+        $registrations = inscription::whereRaw("id_eleve=? and annee_scolaire=? and id_campus=?",[$id_eleve,$annee_scolaire,$id_campus])->get();
+        if (count($registrations) > 1) { abort(422, 'Selectionnez la session de formation avant de saisir ce paiement.'); }
+        $test = $registrations->first();
 
         if($test==null){
             session(['custom_error'=>trans('inscription.pas_inscrit')]);
@@ -193,6 +206,7 @@ class payementController extends Controller {
         }
         $p=new payement();
         $p->id_inscription=$test->id;
+        $p->id_formation_session=$test->id_formation_session;
         $p->annee_scolaire=$annee_scolaire;
         $p->motif=$motif;
         $p->lettre=$lettre;
@@ -205,9 +219,7 @@ class payementController extends Controller {
         $p->numero_versement=$numero_versement;
         $p->reference_operation=$reference_operation;
         $p->demande_operation=$demande_operation;
-        if($type) {
-            $p->type = $type;
-        }
+        $p->type = $type ? $type : 0;
         $p->montant=$montant;
         $p->id_eleve=$id_eleve;
         $p->date_payement=$today;
@@ -217,12 +229,13 @@ class payementController extends Controller {
         $p->id_creator = $current_user->id;
         $p->id_last_editor = $current_user->id;
 
-        $p->save();
-        $numero=sprintf('%08d',$p->id);
-        $p->numero=$numero;
-        $p->save();
+        DB::transaction(function () use ($p, $operation_source, $id_caisse, $id_banque, $montant, $numero_versement, $reference_operation, $demande_operation) {
+            $p->save();
+            $p->numero = sprintf('%08d', $p->id);
+            $p->save();
 
-        $this->recordFinancialEntry($p, $operation_source, $id_caisse, $id_banque, $montant, $numero_versement, $reference_operation, $demande_operation);
+            $this->recordFinancialEntry($p, $operation_source, $id_caisse, $id_banque, $montant, $numero_versement, $reference_operation, $demande_operation);
+        });
 
         session(['success'=>$p->id]);
 
@@ -251,14 +264,14 @@ class payementController extends Controller {
         $m->save();
 
         if ($source == 'caisse' && $idCaisse) {
-            $caisse = Caisse::find($idCaisse);
+            $caisse = Caisse::where('id', $idCaisse)->lockForUpdate()->first();
             if ($caisse) {
                 $caisse->solde = (float) $caisse->solde + (float) $montant;
                 $caisse->save();
             }
         }
         if ($source == 'banque' && $idBanque) {
-            $banque = Banque::find($idBanque);
+            $banque = Banque::where('id', $idBanque)->lockForUpdate()->first();
             if ($banque) {
                 $banque->solde = (float) $banque->solde + (float) $montant;
                 $banque->save();
@@ -285,84 +298,30 @@ class payementController extends Controller {
 	 */
 
 
-     public function print_receipe($id){
-        $p=payement::where('id', '=', $id)->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))->first();
-        if(!$p) { abort(404); }
-        $isFrais = $p->type <> 0;
-
-        if($isFrais) {
-            $f=Frais::find($p->type);
-            $values['frais']=$f;
-        }
-
-        $i=inscription::whereAnneeScolaire(session('year'))->where('id_eleve',$p->id_eleve)->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))->first();
-        $cycle=cycle::find($i->id_cycle);
-                $cy=$cycle->nom;
-        $c=classe::find($i->id_classe);
-        $n=niveau::find($c->id_niveau);
-        $nn=NNiveau::find($i->id_nniveau);
-        //$sc=$i->classe->niveau->scolarite->where('id_cycle','=',$cycle->id)->first();
-        $sc=scolarite::forInscription($i, $c);
-
-        if($isFrais){
-            $fp=payement::whereIdEleve($p->id_eleve)->where('annee_scolaire','=',session('year'))->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))
-                ->where('type','=',$p->type)->get();
-            if($fp)
-                $solde=$fp->sum('montant');
-            else
-                $solde=0;
-
-            $total=$f->montant;
-
-        }
-        else{
-            if($sc == null) {
-                $total = 0;
-            }
-            else {
-                $bourseQuery = bourse::where('id_eleve', '=', $p->id_eleve)
-                    ->where('annee_scolaire', '=', session('year'));
-                if (Schema::hasColumn('bourses', 'id_campus')) {
-                    $bourseQuery->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()));
-                }
-                $bourse = $bourseQuery->first();
-                if ($bourse) {
-                    $values['montant_bourse'] = $bourse->montant;
-                }
-                $total = $sc->total;
-            }
-            $ps=payement::whereIdEleve($p->id_eleve)->where('annee_scolaire','=',session('year'))->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))
-                //TO CHANGE
-
-                ->where('id_inscription', '=', 0)
-                ->where('type','=',0)
-                ->get();
-
-            $solde=0;
-            $solde=$ps->sum('montant');
-
-        }
-        $current_user=User::where('id','=',$p->id_creator)
-                       ->first();
-       $u=$current_user->fullname;
-
-
-        $pa=parametres::all();
-        $pa=$pa->where('nom','nom_etablissement')->first();
-        $nom_e=$pa->valeur;
-        $values['cycle']=$cy;
-        $values['classe']=$c;
-        $values['niveau']=$n;
-        $values['nniveau']=$nn;
-        $values['payement']=$p;
-        $values['inscription']=$i;
-        $values['user']=$u;
-        $values['nom_etablissement']=$nom_e;
-        $values['total']=$total;
-        $values['solde']=$solde;
-
-        return view('inscriptions.imprimer_recu_p',$values);
-
+    public function print_receipe($id){
+        $p = payement::where('id', $id)->where('annee_scolaire', session('year'))
+            ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))->first();
+        if (!$p) { abort(404); }
+        $registrations = inscription::whereAnneeScolaire(session('year'))->where('id_eleve', $p->id_eleve)
+            ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()));
+        if ($p->id_inscription) { $registrations->where('id', $p->id_inscription); }
+        elseif ($p->id_formation_session) { $registrations->where('id_formation_session', $p->id_formation_session); }
+        else { $registrations->whereNull('id_formation_session'); }
+        $matches = $registrations->get();
+        if (count($matches) !== 1) { abort(404, 'Inscription du recu introuvable ou ambigue.'); }
+        $i = $matches->first();
+        $c = classe::find($i->id_classe);
+        $cy = cycle::find($i->id_cycle);
+        $creator = User::find($p->id_creator);
+        $school = parametres::where('nom', 'nom_etablissement')->first();
+        $values = \gesecole\Services\ReceiptBalance::calculate($p, $i,
+            $this->campusVisibilitySql('id_campus'), $this->currentCampusId());
+        if ($p->type > 0) { $values['frais'] = Frais::find($p->type); }
+        $values += array('cycle' => $cy ? $cy->nom : '', 'classe' => $c,
+            'niveau' => $c ? niveau::find($c->id_niveau) : null, 'nniveau' => NNiveau::find($i->id_nniveau),
+            'payement' => $p, 'inscription' => $i, 'user' => $creator ? $creator->fullname : '',
+            'nom_etablissement' => $school ? $school->valeur : 'CEF HINTEL');
+        return view('inscriptions.imprimer_recu_p', $values);
     }
 
    /* public function print_receipe($id){
@@ -443,30 +402,42 @@ class payementController extends Controller {
 	 * @param  int  $id
 	 * @return Response
 	 */
-	public function update(Request $request)
-	{
-         $this->validate($request,[
-            'id'=>'required|numeric',
-            'montant'=>'required|numeric',
-        ]) ;
-		$id=$request->input('id');
-        $montant=$request->input('montant');
-        $lettre = $request->input('lettre');
-
-        $p=payement::find($id);
-        $p->montant=$montant;
-        $p->lettre = $lettre;
-
-
-        $current_user = \Auth::user();
-        $p->id_last_editor = $current_user->id;
-
-        $p->save();
-
-
+    public function update(Request $request)
+    {
+        $this->validate($request, array('id' => 'required|integer', 'montant' => 'required|numeric|min:0.01'));
+        DB::transaction(function() use ($request) {
+            $p = payement::where('id', $request->input('id'))->where('annee_scolaire', session('year'))
+                ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))->lockForUpdate()->first();
+            if (!$p) { abort(404); }
+            $movements = MouvementFinancier::where('id_payement', $p->id)->lockForUpdate()->get();
+            if (count($movements) > 1) { abort(409, 'Plusieurs mouvements sont lies a ce paiement : verification comptable requise.'); }
+            $amount = (float) $request->input('montant');
+            $delta = $amount - (float) $p->montant;
+            if (count($movements)) {
+                $movement = $movements->first();
+                if ($movement->type_operation !== 'entree' || abs((float) $movement->montant - (float) $p->montant) > 0.001) {
+                    abort(409, 'Le mouvement financier ne correspond pas au paiement.');
+                }
+                $account = null;
+                if ($movement->source === 'caisse' && $movement->id_caisse) {
+                    $account = Caisse::where('id', $movement->id_caisse)->lockForUpdate()->first();
+                } elseif ($movement->source === 'banque' && $movement->id_banque) {
+                    $account = Banque::where('id', $movement->id_banque)->lockForUpdate()->first();
+                }
+                if (($movement->id_caisse || $movement->id_banque) && !$account) { abort(409, 'Compte financier introuvable.'); }
+                if ($account) { $account->solde = (float) $account->solde + $delta; $account->save(); }
+                $movement->montant = $amount;
+                $movement->id_last_editor = \Auth::user()->id;
+                $movement->save();
+            }
+            $p->edition_details = 'montant = '.$p->montant.' -> '.$amount;
+            $p->montant = $amount;
+            $p->lettre = $request->input('lettre');
+            $p->id_last_editor = \Auth::user()->id;
+            $p->save();
+        });
         return redirect()->to(\URL::previous());
-
-	}
+    }
 
 	/**
 	 * Remove the specified resource from storage.

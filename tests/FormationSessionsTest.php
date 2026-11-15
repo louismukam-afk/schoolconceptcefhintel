@@ -23,7 +23,7 @@ class FormationSessionsTest extends TestCase {
         DB::beginTransaction();
         session()->forget('formation_session_id');
         session(array('year' => '2017-2018', 'campus_id' => 1));
-        DB::statement('CREATE TEMP TABLE formation_sessions (id serial primary key, annee_scolaire varchar(9), annee_session integer, mois_session integer, created_at timestamp, updated_at timestamp, unique(annee_scolaire, annee_session, mois_session)) ON COMMIT DROP');
+        DB::statement('CREATE TEMP TABLE formation_sessions (id serial primary key, annee_scolaire varchar(9), annee_session integer, mois_session integer, nom varchar(150), type_session varchar(100), created_at timestamp, updated_at timestamp, unique(annee_scolaire, nom)) ON COMMIT DROP');
         DB::statement('CREATE TEMP TABLE parametres (id serial primary key, nom text, valeur text, created_at timestamp, updated_at timestamp) ON COMMIT DROP');
         foreach(array('inscription', 'payement', 'note', 'eleve') as $table) {
             DB::statement('CREATE TEMP TABLE '.$table.' ON COMMIT DROP AS SELECT * FROM public.'.$table.' WITH NO DATA');
@@ -85,6 +85,8 @@ class FormationSessionsTest extends TestCase {
         $this->assertEquals('2018-2019', session('year'));
         $this->assertNull(session('formation_session_id'));
         $this->assertEquals(2, FormationSession::forYear('2018-2019')->count());
+        $controller->editYear(Request::create('/update-school-year', 'POST', array('first_year' => 2029, 'second_year' => 2030)));
+        $this->assertEquals(0, FormationSession::forYear('2029-2030')->count());
     }
 
     public function testAssignmentKeepsNotesAndPaymentsAndChecksCampusAndYear()
@@ -146,6 +148,20 @@ class FormationSessionsTest extends TestCase {
         $this->assertEquals('Juillet 2018', FormationSession::find($created->id)->libelle);
         $controller->store(Request::create('/', 'POST', array('mois_session' => 5, 'annee_session' => 2019)));
         $this->assertEquals(3, FormationSession::forYear('2017-2018')->count());
+    }
+
+    public function testNamedSessionsCanShareOneMonth()
+    {
+        $controller = new formationSessionController();
+        foreach (array('Formation continue', 'Formation initiale') as $name) {
+            $controller->store(Request::create('/', 'POST', array('nom' => $name, 'type_session' => $name, 'mois_session' => 10, 'annee_session' => 2017)));
+        }
+        $this->assertEquals(4, FormationSession::forYear('2017-2018')->count());
+        $created = FormationSession::where('nom', 'Formation continue')->first();
+        $controller->update(Request::create('/', 'POST', array('nom' => 'Formation soir', 'type_session' => 'Continue', 'mois_session' => 10, 'annee_session' => 2017)), $created->id);
+        $this->assertEquals('Formation soir', FormationSession::find($created->id)->libelle);
+        $controller->store(Request::create('/', 'POST', array('nom' => 'FORMATION SOIR', 'mois_session' => 10, 'annee_session' => 2017)));
+        $this->assertEquals(4, FormationSession::forYear('2017-2018')->count());
     }
 
     public function testMigrationSeedsFrom2017WithoutAssigningHistoricalData()

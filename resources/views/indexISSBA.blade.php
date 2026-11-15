@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
       <meta charset="utf-8" />
@@ -130,7 +130,7 @@ if(session('nom_etab')==null){
 
                     <a href="{{ url('/auth/logout') }}">{{  trans('admin.logout')  }}</a>
                 </span>
-                <div ><span class="annee">{{  trans('admin.year')  }} <span>{{  session('year') }}</span> <a data-toggle="modal"  href="#change-year" class="btn btn-success btn-xs">{{  trans('admin.edit')  }}</a></span></div>
+
                 @include('formation_session_selector')
                 <div class="langage ">
                     <div class="lang dropdown"><a href="#" data-toggle="dropdown" class="dropdown-toggle"><strong style="color: white">@lang('admin.langage') :</strong> @if(App::getLocale()=='fr')Francais @else English @endif <span class="caret"></span></a>
@@ -189,7 +189,7 @@ if(session('nom_etab')==null){
         <nav class="navbar-default navbar-side" role="navigation">
             <div class="sidebar-collapse">
                 <ul class="nav" id="main-menu">
-                 
+
 
 
                     <li class="active-link">
@@ -233,7 +233,7 @@ if(session('nom_etab')==null){
                         </li>
                     @endif
 
-                    
+
                 </ul>
                             </div>
 
@@ -281,7 +281,7 @@ if(session('nom_etab')==null){
                         </div>
 
                     @endif
-                       
+
                     </div>
 
                     </div>
@@ -377,15 +377,15 @@ if(session('nom_etab')==null){
     </div>
 </div>
     <div class="footer">
-      
-    
+
+
             <div class="row">
                 <div class="col-md-12 copy" >
                     &copy;  2017 SchoolConcept | by: <a href="http://youth-concept.com" style="color:#fff;" target="_blank">youth-concept</a>
                 </div>
             </div>
         </div>
-          
+
 
      <!-- /. WRAPPER  -->
     <!-- SCRIPTS -AT THE BOTOM TO REDUCE THE LOAD TIME-->
@@ -546,13 +546,13 @@ if(session('nom_etab')==null){
                 	console.log(data);
                     printErrorMsg(data);
                 }
-                	
+
 
             });
         });
         function printErrorMsg (msg) {
 
-            
+
             if(msg)
             $(".print-error-msg").css('display', 'block');
 

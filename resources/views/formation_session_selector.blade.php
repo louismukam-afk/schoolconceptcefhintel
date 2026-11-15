@@ -15,6 +15,8 @@
                 @endfor
             </select>
         </form>
+    @else
+        <span>Année académique : <strong>{{ session('year') }}</strong></span>
     @endif
     <form method="POST" action="{{ url('/select-formation-session') }}" class="formation-session-form">
         <input type="hidden" name="_token" value="{{ csrf_token() }}">

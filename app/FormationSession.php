@@ -4,7 +4,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class FormationSession extends Model {
     protected $table = 'formation_sessions';
-    protected $fillable = array('annee_scolaire', 'annee_session', 'mois_session');
+    protected $fillable = array('annee_scolaire', 'annee_session', 'mois_session', 'nom', 'type_session');
 
     public static function months()
     {
@@ -14,6 +14,7 @@ class FormationSession extends Model {
 
     public function getLibelleAttribute()
     {
+        if (!empty($this->attributes['nom'])) { return $this->attributes['nom']; }
         $months = static::months();
         return $months[(int) $this->mois_session].' '.$this->annee_session;
     }

@@ -3,6 +3,12 @@
 
     <a href="" onclick="window.print()"  class="btn btn-lg btn-warning">@lang('inscription.imprimer')</a>
         <link href="{{ URL::asset('css/print.css')  }}" rel="stylesheet" media="print"/>
+    <style>
+        .recu .panel-body .details p { line-height: 1.35; margin: 0 0 5px; }
+        .recu .details h4 { font-size: 14px; }
+        .recu .details { clear: both; }
+        @media print { .recu .panel-body .details { padding-top: 2mm; } }
+    </style>
     <style media="screen">
 
         #dupli
@@ -30,6 +36,9 @@
                 @if($payement->type == 0)
                     <h3 class="panel-title">RECU DE VERSEMENT DES FRAIS DE SCOLARITE</h3>
                     <div class="traduction">SCHOOL FEES PAYMENT RECEIPT</div>
+                @elseif($payement->type == -1)
+                    <h3 class="panel-title">RECU DES FRAIS D'INSCRIPTION</h3>
+                    <div class="traduction">REGISTRATION FEES PAYMENT RECEIPT</div>
                 @else
                     <h3 class="panel-title">RECU DE PAIEMENT</h3>
                     <div class="traduction">PAYMENT RECEIPT</div>
@@ -82,28 +91,14 @@
                         <div class="col-md-12 mat-ann"><p ><strong>Année scolaire </strong> {{session('year')}}</div>
                         <div class="traduction col-md-12">School year :</div>
                        <div class="details">
-                           <div class="col-md-12"><h4 class="grey-text">Details</h4></div>
-                           <div class="col-md-6"><span>@if(isset($frais)) Total à payer @else Total pension @endif :</span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total.' '.trans('inscription.devise')}}</span></strong></div>
-                           
-                           <div class="col-md-12 traduction">@if(isset($frais)) Total expected @else Total school fees @endif</div>
-                            @if (isset($montant_bourse))
-                                <div class="col-md-6"><span>Bourse : </span><strong>{{$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
-                                <div class="col-md-12 traduction">Scholarship grant : </div>
-
-                               <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde+$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
-                               <div class="col-md-12 traduction">Cash balance : </div>
-                               <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':($total-$solde)-$montant_bourse.' '.trans('inscription.devise')}}</span></strong></div>
-                               <div class="col-md-12 traduction">Left to pay</div>
-
-                           @else
-
-                           <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde.' '.trans('inscription.devise')}}</strong></div>
-                           <div class="col-md-12 traduction">Cash balance : </div>
-                           <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total-$solde.' '.trans('inscription.devise')}}</span></strong></div>
-                           <div class="col-md-12 traduction">Left to pay</div>
-                           @endif
-                       </div>
-                        <br>
+                            <h4>Situation actuelle des paiements</h4>
+@if($bourse_a_verifier)<p class="text-warning">Bourse annuelle a repartir : plusieurs inscriptions existent pour cette annee. Bourse non deduite de ce solde.</p>@endif
+                            <p><strong>Total des frais :</strong> {{ $total === null ? 'Tarif non defini' : $total.' '.trans('inscription.devise') }}</p>
+                            <p><strong>Versements cumules :</strong> {{ $solde.' '.trans('inscription.devise') }}</p>
+                            @if($montant_bourse > 0)<p><strong>Bourse :</strong> {{ $montant_bourse.' '.trans('inscription.devise') }}</p>@endif
+                            <p><strong>Reste a payer :</strong> {{ $reste === null ? 'Tarif non defini' : $reste.' '.trans('inscription.devise') }}</p>
+                            @if($avance > 0)<p><strong>Trop-percu / avance :</strong> {{ $avance.' '.trans('inscription.devise') }}</p>@endif
+                       </div><br>
                         <div class="col-md-6">
                             <p> Montant en Lettre: <strong>{{$payement->lettre}}</strong></p>
                             <p>Mode de paiement: <strong>{{$payement->mode_paye}}</strong></p>
@@ -136,6 +131,9 @@
                 @if($payement->type == 0)
                     <h3 class="panel-title">RECU DE VERSEMENT DES FRAIS DE SCOLARITE</h3>
                     <div class="traduction">SCHOOL FEES PAYMENT RECEIPT</div>
+                @elseif($payement->type == -1)
+                    <h3 class="panel-title">RECU DES FRAIS D'INSCRIPTION</h3>
+                    <div class="traduction">REGISTRATION FEES PAYMENT RECEIPT</div>
                 @else
                     <h3 class="panel-title">RECU DE PAIEMENT</h3>
                     <div class="traduction">PAYMENT RECEIPT</div>
@@ -187,28 +185,14 @@
                         <div class="col-md-12 mat-ann"><p ><strong>Année scolaire </strong> {{session('year')}}</div>
                         <div class="traduction col-md-12">School year :</div>
                         <div class="details">
-                            <div class="col-md-12"><h4 class="grey-text">Details</h4></div>
-                            <div class="col-md-6"><span>@if(isset($frais)) Total à payer @else Total pension @endif :</span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total.' '.trans('inscription.devise')}}</span></strong></div>
-
-                            <div class="col-md-12 traduction">@if(isset($frais)) Total expected @else Total school fees @endif</div>
-                            @if (isset($montant_bourse))
-                                <div class="col-md-6"><span>Bourse : </span><strong>{{$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
-                                <div class="col-md-12 traduction">Scholarship grant : </div>
-
-                                <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde+$montant_bourse.' '.trans('inscription.devise')}}</strong></div>
-                                <div class="col-md-12 traduction">Cash balance : </div>
-                                <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':($total-$solde)-$montant_bourse.' '.trans('inscription.devise')}}</span></strong></div>
-                                <div class="col-md-12 traduction">Left to pay</div>
-
-                            @else
-
-                                <div class="col-md-6"><span>Solde en Caisse : </span><strong>{{$solde.' '.trans('inscription.devise')}}</strong></div>
-                                <div class="col-md-12 traduction">Cash balance : </div>
-                                <div class="col-md-6"><span>Reste à payer : </span><strong><span class="{{$total==0?'text-danger':'' }}">{{$total==0?'Le montant n\'est pas défini':$total-$solde.' '.trans('inscription.devise')}}</span></strong></div>
-                                <div class="col-md-12 traduction">Left to pay</div>
-                            @endif
-                        </div>
-                        <br>
+                            <h4>Situation actuelle des paiements</h4>
+@if($bourse_a_verifier)<p class="text-warning">Bourse annuelle a repartir : plusieurs inscriptions existent pour cette annee. Bourse non deduite de ce solde.</p>@endif
+                            <p><strong>Total des frais :</strong> {{ $total === null ? 'Tarif non defini' : $total.' '.trans('inscription.devise') }}</p>
+                            <p><strong>Versements cumules :</strong> {{ $solde.' '.trans('inscription.devise') }}</p>
+                            @if($montant_bourse > 0)<p><strong>Bourse :</strong> {{ $montant_bourse.' '.trans('inscription.devise') }}</p>@endif
+                            <p><strong>Reste a payer :</strong> {{ $reste === null ? 'Tarif non defini' : $reste.' '.trans('inscription.devise') }}</p>
+                            @if($avance > 0)<p><strong>Trop-percu / avance :</strong> {{ $avance.' '.trans('inscription.devise') }}</p>@endif
+                       </div><br>
                         <div class="col-md-6">
                             <p> Montant en Lettre: <strong>{{$payement->lettre}}</strong></p>
                             <p>Mode de paiement: <strong>{{$payement->mode_paye}}</strong></p>

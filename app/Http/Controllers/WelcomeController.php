@@ -89,7 +89,6 @@ class WelcomeController extends Controller {
             return redirect()->back()->withErrors(array('second_year' => $e->getMessage()))->withInput();
         }
         DB::transaction(function() use ($year) {
-            \gesecole\FormationSession::ensureDefaults($year);
             $parameter = parametres::firstOrNew(array('nom' => 'annee_scolaire'));
             $parameter->valeur = $year;
             $parameter->save();
