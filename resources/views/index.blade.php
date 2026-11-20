@@ -177,7 +177,7 @@ else{
 
                                 <div class="form-group">
                                     <div class="row" style="text-align: center">
-                                        <div class="col-md-2"><input type="number" min="2017" max="2099" required name="first_year" placeholder="2017" class="form-control"></div> <span class="col-md-1 " style="font-size: 20px;font-weight: 600;"> - </span><div class="col-md-2"><input class="form-control" type="number" min="2018" max="2100" required name="second_year" placeholder="2018" ></div>
+                                        <div class="col-md-2"><input type="number" min="2017" max="2099" required name="first_year" value="{{ (int) substr(session('year'), 0, 4) }}" oninput="this.form.elements.second_year.value = parseInt(this.value, 10) + 1" placeholder="2017" class="form-control"></div> <span class="col-md-1 " style="font-size: 20px;font-weight: 600;"> - </span><div class="col-md-2"><input class="form-control" type="number" min="2018" max="2100" required name="second_year" value="{{ (int) substr(session('year'), 0, 4) + 1 }}" placeholder="2018" ></div>
                                     </div>
 
                                 </div>

@@ -15,6 +15,7 @@
                 @endfor
             </select>
         </form>
+        <a href="#change-year" data-toggle="modal" data-backdrop="false" class="btn btn-default btn-xs">Modifier l'année académique</a>
     @else
         <span>Année académique : <strong>{{ session('year') }}</strong></span>
     @endif

@@ -256,8 +256,9 @@ public function index()
 	 */
 	public function store(Request $req)
 	{
-        if (!$this->currentFormationSessionId()) {
-            return redirect()->back()->withErrors(array('formation_session' => 'Choisissez une session de formation en haut de page avant de créer une inscription.'))->withInput();
+        $formationId = $req->input('id_formation_session', $this->currentFormationSessionId());
+        if (!$formationId || !ctype_digit((string) $formationId) || !\gesecole\FormationSession::forYear(session('year'))->where('id', $formationId)->exists()) {
+            return redirect()->back()->withErrors(array('id_formation_session' => 'Choisissez une session de cette annee academique.'))->withInput();
         }
        $this->validate($req,[
            'id_eleve'=>'required',
@@ -288,7 +289,7 @@ public function index()
        $annee_scolaire=session('year');
        $today=date('Y-m-d');
        $capacite_classe=classe::find($id_classe)->capacite;
-       $nb_eleve_classe=inscription::whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=? and id_campus=?',[$id_classe,$id_nniveau,$annee_scolaire,$id_campus])->get()->count();
+       $nb_eleve_classe=(new inscription())->newQueryWithoutScopes()->where('id_formation_session', $formationId)->whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=? and id_campus=?',[$id_classe,$id_nniveau,$annee_scolaire,$id_campus])->count();
        //echo $nb_eleve_classe.'   '.$capacite_classe;
        $classe = classe::find($id_classe);
 
@@ -316,17 +317,18 @@ public function index()
                ->withInput();
        }
 
-       if($nb_eleve_classe>=$capacite_classe){
+       if($capacite_classe > 0 && $nb_eleve_classe>=$capacite_classe){
             session(['custom_error'=>trans('inscription.full_classe')]);
             return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
        }
-       $test=inscription::whereRaw("id_eleve=?  and annee_scolaire=? and id_campus=?",[$id_eleve,$annee_scolaire,$id_campus])->get()->first();
+       $test=(new inscription())->newQueryWithoutScopes()->where('id_formation_session', $formationId)->whereRaw("id_eleve=? and annee_scolaire=? and id_campus=?",[$id_eleve,$annee_scolaire,$id_campus])->first();
 
        if($test!=null){
            session(['custom_error'=>trans('inscription.deja_inscrit')]);
            return redirect()->action('inscriptions\inscriptionController@create',['id_eleve'=>$id_eleve]);
        }
        $i=new inscription();
+       $i->id_formation_session=$formationId;
        $i->id_eleve=$id_eleve;
        $i->id_classe=$id_classe;
        $i->annee_scolaire=$annee_scolaire;
@@ -371,6 +373,7 @@ public function index()
            $p->reference_operation = $reference_operation;
            $p->demande_operation = $demande_operation;
            $p->id_inscription = $i->id;
+           $p->id_formation_session = $i->id_formation_session;
            $p->motif = 'Inscription';
            $p->type = Vars::INSCRIPTION_TYPE;
 
@@ -995,7 +998,10 @@ public function index()
         $i=inscription::whereAnneeScolaire(\session('year'))
             ->where('id_eleve','=',$id_eleve)
             ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))
-            ->first();
+            ->get();
+        if (count($i) > 1) { return redirect()->back()->withErrors(array('id_formation_session' => 'Plusieurs inscriptions existent : choisissez la session de formation en haut de page.')); }
+        if (!count($i)) { abort(404); }
+        $i = $i->first();
         $values= array('titre'=>trans('inscription.title_search_register'));
         $values['classes']=$c;
         $values['cycles']=$cy;
@@ -1146,6 +1152,8 @@ public function index()
             'cycle'=>'required|numeric',
             'nniveau'=>'required|numeric',
             'type_scolarite'=>'required|numeric',
+            'id_inscription'=>'integer',
+            'id_formation_session'=>'integer',
         ]) ;
         $update=true;
         $id_eleve=$req->input('id_eleve');
@@ -1160,11 +1168,20 @@ public function index()
             ->where('id_eleve','=',$id_eleve)
             ->where('id_campus', '=', $this->currentCampusId())
             ->first();
+        if ($req->input('id_inscription')) {
+            $i=(new inscription())->newQueryWithoutScopes()->where('id', $req->input('id_inscription'))
+                ->where('id_eleve', $id_eleve)->where('annee_scolaire', session('year'))
+                ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))->first();
+        }
+        if (!$i) { abort(404); }
+        $formationId = $req->input('id_formation_session', $i->id_formation_session);
+        if ($formationId && !\gesecole\FormationSession::forYear(session('year'))->where('id', $formationId)->exists()) { abort(422, 'Session hors de cette annee academique.'); }
+        if (!$formationId && $i->id_formation_session) { abort(422, 'Choisissez une session de formation.'); }
         $classe=classe::find($id_classe);
         $capacite_classe=$classe->capacite;
-        $nb_eleve_classe=inscription::whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=? and id_campus=? and id_eleve<>?',[$id_classe,$id_nniveau,$annee_scolaire,$this->currentCampusId(),$id_eleve])->get()->count();
+        $nb_eleve_classe=(new inscription())->newQueryWithoutScopes()->where('id_formation_session', $formationId)->whereRaw('id_classe=? and id_nniveau=? and annee_scolaire=? and id_campus=? and id_eleve<>?',[$id_classe,$id_nniveau,$annee_scolaire,$this->currentCampusId(),$id_eleve])->get()->count();
 
-        if($capacite_classe > 0 && $nb_eleve_classe>=$capacite_classe && ($i->id_classe!=$id_classe || $i->id_nniveau!=$id_nniveau)){
+        if($capacite_classe > 0 && $nb_eleve_classe>=$capacite_classe && ($i->id_classe!=$id_classe || $i->id_nniveau!=$id_nniveau || (int) $i->id_formation_session !== (int) $formationId)){
             session(['custom_error'=>trans('inscription.full_classe')]);
             return redirect()->action('inscriptions\inscriptionController@edit',['id_eleve'=>$id_eleve]);
         }
@@ -1189,7 +1206,12 @@ public function index()
         $current_user = \Auth::user();
         $i->id_last_editor = $current_user->id;
 
-        if($i->save()) {
+        DB::transaction(function() use ($i, $formationId) {
+            if ($formationId) { \gesecole\Services\RegistrationSessionAssignment::move($i->id, $formationId); }
+            $i->id_formation_session = $formationId ? $formationId : null;
+            $i->save();
+        });
+        if($i->exists) {
 
 
             $e = eleve::find($id_eleve);

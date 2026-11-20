@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class PvGeneration extends Model
 {
+    use \gesecole\Traits\HasFormationSession;
+
     protected $table = 'pv_generations';
 
     protected $fillable = [
+        'id_formation_session',
         'id_classe',
         'id_cycle',
         'id_nniveau',

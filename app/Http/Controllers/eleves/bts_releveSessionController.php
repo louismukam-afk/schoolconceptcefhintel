@@ -432,6 +432,7 @@ public function generate(Request $request)
         'nniveau' => $values['nniveau'],
         'niveau' => $values['niveau'],
         'generated_at' => date('Y-m-d H:i:s'),
+        'id_formation_session' => $this->currentFormationSessionId(),
     );
 
     $json = json_encode($payload);
@@ -440,6 +441,7 @@ public function generate(Request $request)
 
     $generation = new ReleveNoteGeneration();
     $generation->type = 'bts';
+    $generation->id_formation_session = $this->currentFormationSessionId();
     $generation->annee_academique = $context['annee'];
     $generation->id_niveau = $classe ? $classe->id_niveau : null;
     $generation->id_classe = $context['id_classe'];
@@ -473,11 +475,13 @@ public function generate(Request $request)
             'nniveau' => $values['nniveau'],
             'niveau' => $values['niveau'],
             'generated_at' => date('Y-m-d H:i:s'),
+        'id_formation_session' => $this->currentFormationSessionId(),
         );
         $json = json_encode($payload);
 
         $generation = new ReleveNoteGeneration();
         $generation->type = 'bts';
+    $generation->id_formation_session = $this->currentFormationSessionId();
         $generation->annee_academique = $context['annee'];
         $generation->id_niveau = $context['id_niveau'];
         $generation->id_classe = $context['id_classe'];

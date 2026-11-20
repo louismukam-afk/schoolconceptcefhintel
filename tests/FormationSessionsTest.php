@@ -164,13 +164,13 @@ class FormationSessionsTest extends TestCase {
         $this->assertEquals(4, FormationSession::forYear('2017-2018')->count());
     }
 
-    public function testMigrationSeedsFrom2017WithoutAssigningHistoricalData()
+    public function testMigrationDoesNotCreateFixedSessionsOrAssignHistoricalData()
     {
         require_once __DIR__.'/../database/migrations/formation_sessions/2026_11_12_000001_create_cef_formation_sessions.php';
         $migration = new CreateCefFormationSessions();
         $migration->up();
         $firstCount = FormationSession::count();
-        $this->assertGreaterThanOrEqual(20, $firstCount);
+        $this->assertEquals(4, $firstCount);
         $this->assertEquals('2017-2018', FormationSession::min('annee_scolaire'));
         $this->assertNull(DB::table('inscription')->where('id', 930001)->first()->id_formation_session);
         $migration->up();

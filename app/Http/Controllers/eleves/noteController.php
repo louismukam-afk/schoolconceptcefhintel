@@ -98,9 +98,13 @@ public function savePvGeneration(Request $request)
             ), 422);
         }
 
+        if ($this->currentFormationSessionId() && str_replace(' ', '', $request->annee_academique) !== str_replace(' ', '', session('year'))) {
+            return response()->json(array('success' => false, 'message' => 'Choisissez la session de cette annee academique.'), 422);
+        }
         $nomFichier = 'PV_'.strtoupper($request->type_pv).'_SEMESTRE_'.$request->semestre.'_'.date('Ymd_His').'.xlsx';
         $now = date('Y-m-d H:i:s');
         $idPv = DB::table('pv_generations')->insertGetId(array(
+            'id_formation_session' => $this->currentFormationSessionId(),
             'id_classe' => $request->id_classe,
             'id_cycle' => $request->id_cycle,
             'id_nniveau' => $request->id_nniveau,
@@ -1671,6 +1675,7 @@ private function savePvGenerationRecord($classeObj, $cycleObj, $niveauObj, $anne
         $nomFichier = 'PV_'.strtoupper($pvType).'_'.$semestre.'_'.$nomClasse.'_'.date('Ymd_His').'.html';
 
         DB::table('pv_generations')->insert(array(
+            'id_formation_session' => $this->currentFormationSessionId(),
             'id_classe' => $classeObj->id,
             'id_cycle' => $cycleObj->id,
             'id_nniveau' => $niveauObj->id,

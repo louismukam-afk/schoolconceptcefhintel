@@ -3,10 +3,22 @@
 use Illuminate\Database\Eloquent\Model;
 
 class MouvementFinancier extends Model {
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function($movement) {
+            if ($movement->id_formation_session) { return; }
+            $linked = null;
+            if ($movement->id_payement) { $linked = \DB::table('payement')->where('id', $movement->id_payement)->first(); }
+            elseif ($movement->id_inscription) { $linked = \DB::table('inscription')->where('id', $movement->id_inscription)->first(); }
+            $movement->id_formation_session = $linked ? $linked->id_formation_session : \gesecole\Services\FormationSessionContext::selectedId();
+        });
+    }
+
     protected $table = 'mouvements_financiers';
 
     protected $fillable = array(
-        'type_operation', 'source', 'id_caisse', 'id_banque', 'id_caisse_source',
+        'id_formation_session', 'type_operation', 'source', 'id_caisse', 'id_banque', 'id_caisse_source',
         'id_caisse_destination', 'id_banque_source', 'id_banque_destination',
         'montant', 'date_operation', 'motif', 'numero_versement',
         'reference', 'demande', 'id_payement', 'id_inscription', 'id_campus', 'id_user',

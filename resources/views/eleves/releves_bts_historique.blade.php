@@ -44,7 +44,7 @@
                             <th>Date de generation</th>
                             <th>Specialite</th>
                             <th>Cycle / Niveau</th>
-                            <th>Annee academique</th>
+                            <th>Annee academique / Session</th>
                             <th>Periode</th>
                             <th>Nombre de releves</th>
                             <th>Actions</th>
@@ -56,7 +56,7 @@
                                 <td>{{ $generation->created_at ? date('d/m/Y H:i', strtotime($generation->created_at)) : '-' }}</td>
                                 <td>{{ $generation->classe ? $generation->classe->nom : '-' }}</td>
                                 <td>{{ $generation->cycle ? $generation->cycle->nom : '-' }} / {{ $generation->nniveau ? $generation->nniveau->nom : '-' }}</td>
-                                <td>{{ $generation->annee_academique }}</td>
+                                <td>{{ $generation->annee_academique }}<br>{{ $generation->formationSession ? $generation->formationSession->libelle : 'Historique sans session' }}</td>
                                 <td>{{ $generation->periode_debut ? $generation->periode_debut : '...' }} au {{ $generation->periode_fin ? $generation->periode_fin : '...' }}</td>
                                 <td>{{ $generation->nb_releves }}</td>
                                 <td>

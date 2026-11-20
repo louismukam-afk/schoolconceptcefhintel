@@ -12,6 +12,7 @@ class ReceiptAndOctoberSessionsTest extends TestCase {
     }
     public function setUp() {
         parent::setUp();
+        putenv('CEF_OCTOBER2026_CUTOFF=2026-11-15');
         DB::beginTransaction();
         session()->forget('formation_session_id');
         session(array('year' => '2026-2027', 'campus_id' => 1));
@@ -31,6 +32,7 @@ class ReceiptAndOctoberSessionsTest extends TestCase {
         session()->forget('formation_session_id');
         DB::rollBack();
         DB::disconnect();
+        putenv('CEF_OCTOBER2026_CUTOFF');
         parent::tearDown();
     }
     private function payment($id, $amount, $type = 0, $overrides = array()) {

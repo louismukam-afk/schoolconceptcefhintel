@@ -8,6 +8,9 @@
         <a class="btn btn-warning" href="{{ url('/admin/finances/transfert') }}"><span class="fa fa-exchange"></span> Transfert caisse</a>
     </div>
     <h3>{{ $titre }}</h3>
+    @if(\gesecole\Services\FormationSessionContext::selectedId())
+    <p>Session : <strong>{{ \gesecole\FormationSession::find(\gesecole\Services\FormationSessionContext::selectedId())->libelle }}</strong>. Les mouvements et les totaux concernent cette session ; les soldes actuels des comptes restent globaux. Les opérations créées dans cette session et les versements des inscriptions rattachées sont inclus. Les anciennes opérations sans session restent consultables dans « Toutes les sessions / historique ».</p>
+    @endif
     @if(isset($campus_only) && $campus_only && isset($campus_actif) && $campus_actif)
         <div class="alert alert-success">
             Campus : <strong>{{ $campus_actif->nom }}</strong>

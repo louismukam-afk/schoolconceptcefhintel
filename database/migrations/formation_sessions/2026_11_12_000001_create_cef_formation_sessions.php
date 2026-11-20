@@ -23,15 +23,7 @@ class CreateCefFormationSessions extends Migration {
                 Schema::table($tableName, function(Blueprint $table) { $table->integer('id_formation_session')->nullable()->index(); });
             }
         }
-        $lastYear = (int) date('Y');
-        foreach (DB::table('inscription')->distinct()->lists('annee_scolaire') as $year) {
-            try { $year = \gesecole\FormationSession::normalizeYear($year); }
-            catch (\InvalidArgumentException $e) { continue; }
-            $lastYear = max($lastYear, (int) substr($year, 0, 4));
-        }
-        for ($year = 2017; $year <= $lastYear; $year++) {
-            \gesecole\FormationSession::ensureDefaults($year.'-'.($year + 1));
-        }
+        // Sessions are now created explicitly by the administrator.
         // Keep ambiguous historical assignments empty; management provides manual attachment.
     }
 

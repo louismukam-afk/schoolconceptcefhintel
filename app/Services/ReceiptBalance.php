@@ -30,18 +30,15 @@ class ReceiptBalance {
         $paid = (float) $query->sum('montant');
         $grant = 0;
         $grantReview = false;
-        $grantReview = false;
         if ((int) $payment->type === 0) {
             $bourses = DB::table('bourses')->where('id_eleve', $registration->id_eleve)
                 ->whereRaw("REPLACE(annee_scolaire, ' ', '') = ?", array(str_replace(' ', '', $registration->annee_scolaire)));
             if (\Schema::hasColumn('bourses', 'id_campus')) { $bourses->whereRaw($campusSql, array($campusId)); }
             $grant = (float) $bourses->sum('montant');
             if (!$unique && $grant > 0) { $grant = 0; $grantReview = true; }
-            if (!$unique && $grant > 0) { $grant = 0; $grantReview = true; }
         }
         $net = $total === null ? null : (float) $total - $paid - $grant;
         return array('total' => $total, 'solde' => $paid, 'montant_bourse' => $grant,
-            'bourse_a_verifier' => $grantReview, 'reste' => $net === null ? null : max(0, $net), 'avance' => $net === null ? 0 : max(0, -$net),
-            'bourse_a_verifier' => $grantReview);
+            'bourse_a_verifier' => $grantReview, 'reste' => $net === null ? null : max(0, $net), 'avance' => $net === null ? 0 : max(0, -$net));
     }
 }

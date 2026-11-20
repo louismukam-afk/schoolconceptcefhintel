@@ -38,6 +38,7 @@ class financeController extends Controller {
         $banqueIds = $this->collectionIds($banques);
 
         $query = MouvementFinancier::whereBetween('date_operation', array($dateDebut, $dateFin));
+        $this->applyFormationSession($query);
         if ($idCampus) {
             $query->whereRaw($this->campusVisibilitySql('id_campus'), array($idCampus));
         }
@@ -362,6 +363,7 @@ class financeController extends Controller {
     private function resourceSum($resourceType, $resourceId, $movementType, $dateDebut, $dateFin, $idCampus)
     {
         $base = DB::table('mouvements_financiers')->whereBetween('date_operation', array($dateDebut, $dateFin));
+        $this->applyFormationSession($base);
         if ($idCampus) {
             $base->whereRaw($this->campusVisibilitySql('id_campus'), array($idCampus));
         }
@@ -387,6 +389,30 @@ class financeController extends Controller {
         }
 
         return (float) $direct->sum('montant') + (float) $transfer->sum('montant');
+    }
+
+    private function applyFormationSession($query)
+    {
+        $id = $this->currentFormationSessionId();
+        if (!$id) { return; }
+        $query->where(function($q) use ($id) {
+            $q->whereExists(function($p) use ($id) {
+                $p->select(DB::raw('1'))->from('payement as session_payment')
+                    ->whereRaw('session_payment.id = mouvements_financiers.id_payement')
+                    ->where('session_payment.id_formation_session', $id);
+            })->orWhere(function($legacy) use ($id) {
+                $legacy->where(function($missing) { $missing->whereNull('mouvements_financiers.id_payement')->orWhere('mouvements_financiers.id_payement', 0); })
+                    ->whereExists(function($i) use ($id) {
+                        $i->select(DB::raw('1'))->from('inscription as session_registration')
+                            ->whereRaw('session_registration.id = mouvements_financiers.id_inscription')
+                            ->where('session_registration.id_formation_session', $id);
+                    });
+            })->orWhere(function($standalone) use ($id) {
+                $standalone->where('mouvements_financiers.id_formation_session', $id)
+                    ->where(function($q) { $q->whereNull('mouvements_financiers.id_payement')->orWhere('mouvements_financiers.id_payement', 0); })
+                    ->where(function($q) { $q->whereNull('mouvements_financiers.id_inscription')->orWhere('mouvements_financiers.id_inscription', 0); });
+            });
+        });
     }
 
     private function summaryTotals($summaries)

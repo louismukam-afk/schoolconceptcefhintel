@@ -6,18 +6,23 @@ use gesecole\FormationSession;
 /** Explicit, optional historical import. No monetary values are changed. */
 class October2026Assignments {
     const START = '2026-07-01';
-    const END = '2026-11-15';
+    public static function endDate() {
+        $end = getenv('CEF_OCTOBER2026_CUTOFF') ?: date('Y-m-d');
+        $date = \DateTime::createFromFormat('!Y-m-d', $end);
+        if (!$date || $date->format('Y-m-d') !== $end || $end < self::START) { throw new \InvalidArgumentException('Date limite de reprise invalide.'); }
+        return $end;
+    }
     const YEAR = '2026-2027';
 
     public static function registrations()
     {
         return DB::table('inscription')->where('date_inscription', '>=', self::START)
-            ->where('date_inscription', '<', '2026-11-16');
+            ->where('date_inscription', '<', date('Y-m-d', strtotime(static::endDate().' +1 day')));
     }
 
     public static function preview()
     {
-        return array('inscriptions' => static::registrations()->count(),
+        return array('du' => self::START, 'au' => static::endDate(), 'annee_cible' => self::YEAR, 'eligibles' => static::registrations()->whereRaw("REPLACE(annee_scolaire, ' ', '') = ?", array(self::YEAR))->count(), 'inscriptions' => static::registrations()->count(),
             'deja_affectees' => static::registrations()->whereNotNull('id_formation_session')->count(),
             'autre_annee' => static::registrations()->where(function($q) {
                 $q->whereRaw("REPLACE(annee_scolaire, ' ', '') <> ?", array(self::YEAR))->orWhereNull('annee_scolaire');

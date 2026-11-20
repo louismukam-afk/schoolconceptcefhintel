@@ -4,9 +4,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class ReleveNoteGeneration extends Model {
 
+    use \gesecole\Traits\HasFormationSession;
+
     protected $table = 'releve_note_generations';
 
     protected $fillable = [
+        'id_formation_session',
         'type',
         'annee_academique',
         'id_niveau',

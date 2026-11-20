@@ -30,7 +30,18 @@
             <form class="form-horizontal" id="edit_inscription_form" method="post" action="{{URL::to('/inscriptions/update/')}}">
                 <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
                 <input type="hidden" name="id_eleve" value="{{$e->id}}">
+                <input type="hidden" name="id_inscription" value="{{ $inscription->id }}">
                 <div class="col-md-6">
+<div class="form-group">
+    <label for="edit_registration_session">Session de formation — {{ session('year') }}</label>
+    <select id="edit_registration_session" name="id_formation_session" class="form-control" >
+        <option value="">Sans session / historique</option>
+        @foreach(\gesecole\FormationSession::forYear(session('year'))->orderBy('annee_session')->orderBy('mois_session')->get() as $registrationSession)
+        <option value="{{ $registrationSession->id }}" @if(old('id_formation_session', $inscription->id_formation_session) == $registrationSession->id) selected @endif>{{ $registrationSession->libelle }} @if($registrationSession->type_session) — {{ $registrationSession->type_session }} @endif</option>
+        @endforeach
+    </select>
+    <small>Pour une session d'une autre année, choisissez d'abord cette année académique en haut de page.</small>
+</div>
                     <div class="form-group">
                         <label for="edit_scolarite_style">Profil de scolarite :</label>
                         <select id="edit_scolarite_style" name="scolarite_style" class="form-control" onchange="getScolarite('edit_')" required>
@@ -111,6 +122,16 @@
                 <input type="hidden" name="id_eleve" value="{{$e->id}}">
 
                 <div class="col-md-6">
+<div class="form-group">
+    <label for="registration_session">Session de formation — {{ session('year') }}</label>
+    <select id="registration_session" name="id_formation_session" class="form-control" required>
+        <option value="">Choisir la session</option>
+        @foreach(\gesecole\FormationSession::forYear(session('year'))->orderBy('annee_session')->orderBy('mois_session')->get() as $registrationSession)
+        <option value="{{ $registrationSession->id }}" @if(old('id_formation_session', \gesecole\Services\FormationSessionContext::selectedId()) == $registrationSession->id) selected @endif>{{ $registrationSession->libelle }} @if($registrationSession->type_session) — {{ $registrationSession->type_session }} @endif</option>
+        @endforeach
+    </select>
+    <small>Pour une session d'une autre année, choisissez d'abord cette année académique en haut de page.</small>
+</div>
                     <div class="form-group">
                         <label for="scolarite_style">Profil de scolarite : </label>
                         <select form="add_inscription_form" id="scolarite_style" name="scolarite_style" class="form-control" onchange="getScolarite()" required>
