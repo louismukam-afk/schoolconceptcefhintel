@@ -63,6 +63,7 @@
                                     <a class="btn btn-primary btn-sm" href="{{ url('/eleves/releves_bts/generation/'.$generation->id.'/print') }}" target="_blank">
                                         <span class="glyphicon glyphicon-print"></span> Ouvrir / imprimer
                                     </a>
+                                    <a class="btn btn-info btn-sm" href="{{ url('/eleves/attestations_cef?generation='.$generation->id) }}">Générer les attestations</a>
                                     <a class="btn btn-danger btn-sm" href="{{ url('/eleves/releves_bts/generation/'.$generation->id.'/destroy') }}" onclick="return confirm('Supprimer cet historique de relevé CEF ?');">
                                         <span class="glyphicon glyphicon-trash"></span> Supprimer
                                     </a>

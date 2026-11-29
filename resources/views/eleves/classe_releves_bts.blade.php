@@ -97,6 +97,7 @@
                                        onclick="return choose_bts_generation_from_button(this)">
                                         Générer et sauvegarder
                                     </a>
+                                    <a class="btn btn-xs btn-info" href="{{ url('/eleves/attestations_cef?classe='.$c->id) }}">Attestations des relevés sauvegardés</a>
                                 </li>
                             </div>
                         @endif

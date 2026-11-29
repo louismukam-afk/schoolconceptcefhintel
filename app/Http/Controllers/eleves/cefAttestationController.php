@@ -5,45 +5,48 @@ use gesecole\cycle;
 use gesecole\niveau;
 use gesecole\NNiveau;
 use gesecole\FormationSession;
+use gesecole\ReleveNoteGeneration;
 use gesecole\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class cefAttestationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $this->renewSchoolYear();
+        $query = ReleveNoteGeneration::with('classe', 'cycle', 'nniveau', 'formationSession')
+            ->where('type', 'bts')->where('annee_academique', session('year'));
+        if ($request->input('classe')) $query->where('id_classe', (int) $request->input('classe'));
         return view('eleves.attestation_cef', array('titre' => 'Attestations CEF Hintel',
             'classes' => classe::orderBy('nom')->get(), 'cycles' => cycle::all(),
             'niveaux' => niveau::all(), 'nniveaux' => NNiveau::all(),
-            'formationSession' => $this->currentFormationSessionId() ? FormationSession::find($this->currentFormationSessionId()) : null));
+            'formationSession' => $this->currentFormationSessionId() ? FormationSession::find($this->currentFormationSessionId()) : null,
+            'generations' => $query->orderBy('created_at', 'desc')->get(),
+            'selectedGeneration' => $request->input('generation'), 'selectedClasse' => $request->input('classe')));
     }
 
     public function printAttestation(Request $request)
     {
         $this->renewSchoolYear();
         $this->validate($request, array(
-            'id' => 'required|integer', 'cycle' => 'required|integer',
-            'nniveau' => 'required|integer', 'type' => 'required|in:fin,reussite',
+            'generation_id' => 'required|integer', 'type' => 'required|in:fin,reussite',
             'debut' => 'required|date', 'fin' => 'required|date|after:debut', 'date_attestation' => 'required|date'
         ));
-        $classe = classe::findOrFail($request->input('id'));
-        cycle::findOrFail($request->input('cycle'));
-        $nniveau = NNiveau::where('id', $request->input('nniveau'))->where('id_cycle', $request->input('cycle'))->first();
-        if (!$nniveau) return redirect()->back()->withInput()->withErrors(array('nniveau' => 'Le niveau ne correspond pas au cycle choisi.'));
-        $context = array('id_classe' => $classe->id, 'id_niveau' => $classe->id_niveau,
-            'id_cycle' => (int) $request->input('cycle'), 'id_nniveau' => $nniveau->id, 'annee' => session('year'));
-        $releves = (new bts_releveSessionController())->buildReleves($context);
+        $generation = ReleveNoteGeneration::where('type', 'bts')->where('annee_academique', session('year'))->findOrFail($request->input('generation_id'));
+        $releves = json_decode($generation->contenu);
+        if (!$releves || !isset($releves->PV) || !is_array($releves->PV) || !isset($releves->niveau->nom, $releves->classe->nom)) {
+            return redirect()->back()->withInput()->withErrors(array('resultats' => 'Le relevé sauvegardé est incomplet ou illisible.'));
+        }
         $attestations = array();
-        foreach ($releves['PV'] as $releve) {
-            if (!is_numeric($releve->mgp) || $releve->mgp < 10) continue;
+        foreach ($releves->PV as $releve) {
+            if (!isset($releve->eleve, $releve->mgp) || !is_numeric($releve->mgp) || $releve->mgp < 10) continue;
             $m = $releve->mgp;
             $attestations[] = array('eleve' => $releve->eleve, 'mention' => $m >= 16 ? 'Très bien' : ($m >= 14 ? 'Bien' : ($m >= 12 ? 'Assez bien' : 'Passable')));
         }
         if (!count($attestations)) return redirect()->back()->withInput()->withErrors(array('resultats' => 'Aucun apprenant admis (moyenne au moins égale à 10/20) pour cette sélection.'));
         $data = $request->only('type', 'debut', 'fin', 'date_attestation');
-        $data['formation'] = $releves['niveau']->nom;
-        $data['specialite'] = $classe->nom;
+        $data['formation'] = $releves->niveau->nom;
+        $data['specialite'] = $releves->classe->nom;
         return view('eleves.print_attestation_cef', array('attestations' => $attestations, 'data' => $data));
     }
 }
