@@ -34,13 +34,13 @@ body { margin: 0; color: #171717; font-family: Arial, sans-serif; }
 .title-row:after { transform: scaleX(-1); }
 .title { background: #37365f; color: white; text-align: center; font-size: 21px; font-weight: bold; padding: 2mm 3mm; white-space: nowrap; }
 .translation { background: #f5a623; color: #37365f; text-align: center; font-size: 17px; font-weight: bold; margin: 0 auto 3mm; width: 110mm; padding: 1mm; }
-.content { font-size: 13px; line-height: 1.15; font-weight: bold; }
-.line { border-bottom: 1px dotted #222; padding: 0 4px; font-size: 15px; text-align: center; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.content { font-size: 16px; line-height: 1.35; font-weight: bold; }
+.line { border-bottom: 1px dotted #222; padding: 0 4px; font-size: 18px; text-align: center; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .row { display: flex; align-items: baseline; gap: 2px; }
-.english { display: block; font-style: italic; font-size: 11px; line-height: 1.1; }
-.closing { margin-top: 3mm; font-style: italic; }
-.date { text-align: right; font-size: 10px; font-style: italic; margin-top: 1mm; }
-.signatures { display: flex; justify-content: space-around; text-align: center; font-weight: bold; font-size: 12px; }
+.english { display: block; font-style: italic; font-size: 13px; line-height: 1.3; }
+.closing { margin-top: 4mm; font-style: italic; }
+.date { text-align: right; font-size: 12px; font-style: italic; margin-top: 2mm; }
+.signatures { display: flex; justify-content: space-around; text-align: center; font-weight: bold; font-size: 14px; }
 @media print { .actions { display: none; } .certificate { margin: 0; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
