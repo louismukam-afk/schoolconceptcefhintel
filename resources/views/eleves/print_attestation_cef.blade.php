@@ -1,3 +1,4 @@
+@include('perso.functions')
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -65,7 +66,7 @@ body { margin: 0; color: #171717; font-family: Arial, sans-serif; }
             <div class="row">Attestons que le (la) nommé(e) <span class="line">{{ $eleve->nom }} {{ $eleve->prenom }}</span></div><span class="english">Certifies that the nominee</span>
             <div class="row">Né(e) le <span class="line">{{ $eleve->date_naiss ? date('d/m/Y', strtotime($eleve->date_naiss)) : ' ' }}</span> à <span class="line">{{ $eleve->lieu_naiss }}</span></div><span class="english">Born on &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; at</span>
             <div class="row">A suivi une formation en <span class="line">{{ $data['formation'] }}</span> Spécialité <span class="line">{{ $data['specialite'] }}</span></div><span class="english">Has undergone a course in</span>
-            <div class="row">Session du <span class="line">{{ date('d/m/Y', strtotime($data['debut'])) }}</span> au <span class="line">{{ date('d/m/Y', strtotime($data['fin'])) }}</span> Matricule <span class="line">{{ $eleve->matricule }}</span> Mention <span class="line">{{ $attestation['mention'] }}</span></div>
+            <div class="row">Session du <span class="line">{{ date('d/m/Y', strtotime($data['debut'])) }}</span> au <span class="line">{{ date('d/m/Y', strtotime($data['fin'])) }}</span> Matricule <span class="line">{{ $eleve->matricule }}</span> Mention <span class="line">{{ getMention($attestation['moyenne'], 100) }}</span></div>
             <div class="closing">En foi de quoi la présente attestation de formation est établie pour servir et valoir ce que de droit</div><span class="english">This attestation has been awarded to serve all legal purpose</span>
         </div>
         <div class="date">Fait à Yaoundé le, {{ date('d/m/Y', strtotime($data['date_attestation'])) }}</div>

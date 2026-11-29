@@ -110,7 +110,7 @@
                 <tfoot><tr><th colspan="4" scope="row">Total des crédits</th><td colspan="4">{{ $sCoef }}</td></tr></tfoot>
             </table>
 
-            <?php $moy = $sCoef > 0 ? $sNote / $sCoef : 0; ?>
+            <?php $moy = \gesecole\Services\CefTranscriptAverage::calculate($releve->matieres); $moy = $moy === null ? 0 : $moy; ?>
             <table class="cef-table cef-results" aria-label="Bilan annuel">
                 <colgroup><col style="width:24%"><col style="width:7%"><col style="width:8%"><col style="width:8%"><col style="width:13%"><col style="width:10%"><col style="width:7%"><col style="width:8%"><col style="width:15%"></colgroup>
                 <thead><tr><th colspan="2" class="cef-left">Travail annuel</th><th>T.M.P</th><th>T.M.V</th><th>Moyenne</th><th>MGP</th><th>Cote</th><th colspan="2">Mention</th></tr></thead>

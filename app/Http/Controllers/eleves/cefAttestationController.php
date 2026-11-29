@@ -39,9 +39,10 @@ class cefAttestationController extends Controller
         }
         $attestations = array();
         foreach ($releves->PV as $releve) {
-            if (!isset($releve->eleve, $releve->mgp) || !is_numeric($releve->mgp) || $releve->mgp < 10) continue;
-            $m = $releve->mgp;
-            $attestations[] = array('eleve' => $releve->eleve, 'mention' => $m >= 16 ? 'Très bien' : ($m >= 14 ? 'Bien' : ($m >= 12 ? 'Assez bien' : 'Passable')));
+            if (!isset($releve->eleve, $releve->matieres) || !is_array($releve->matieres)) continue;
+            $moyenne = \gesecole\Services\CefTranscriptAverage::calculate($releve->matieres);
+            if ($moyenne === null || $moyenne < 50) continue;
+            $attestations[] = array('eleve' => $releve->eleve, 'moyenne' => $moyenne);
         }
         if (!count($attestations)) return redirect()->back()->withInput()->withErrors(array('resultats' => 'Aucun apprenant admis (moyenne au moins égale à 10/20) pour cette sélection.'));
         $data = $request->only('type', 'debut', 'fin', 'date_attestation');
