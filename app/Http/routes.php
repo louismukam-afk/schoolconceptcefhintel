@@ -656,6 +656,8 @@ Route::group(['middleware'=>'auth'],function (){
 //        Route::get('/eleves/releves/get/',['uses'=>'eleves\soareleveController@get','as'=>'get_releves']);
 
 
+                Route::get('/eleves/attestations_cef', 'eleves\cefAttestationController@index');
+                Route::post('/eleves/attestations_cef/print', 'eleves\cefAttestationController@printAttestation');
                 Route::get('/eleves/releves_bts/','eleves\bts_releveSessionController@index');
                 Route::get('/eleves/releves_bts/historique','eleves\bts_releveSessionController@history');
                 Route::get('/eleves/releves_bts/historique/{id}','eleves\bts_releveSessionController@history');

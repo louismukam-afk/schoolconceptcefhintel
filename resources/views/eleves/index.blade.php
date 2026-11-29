@@ -2,6 +2,9 @@
 
 @section('content')
     <div class="row text-center pad-top">
+        @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_STUDENT_REPORT_NOTE))
+        <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6"><div class="div-square"><a href="{{ url('/eleves/attestations_cef') }}"><i class="fa fa-certificate fa-5x"></i><h4>Attestations CEF Hintel</h4></a></div></div>
+        @endif
         @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_STUDENT_DISCIPLINE))
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">

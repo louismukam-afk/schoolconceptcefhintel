@@ -183,7 +183,7 @@ public function generate(Request $request)
         );
     }
 
-    private function buildReleves($context)
+    public function buildReleves($context)
     {
         $idClasse = $context['id_classe'];
         $idCycle = $context['id_cycle'];
