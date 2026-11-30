@@ -29,7 +29,6 @@
 
         <div class="liste-classe col-md-9">
             <ul>
-                @foreach($matieres as $m)
                     @foreach($matieres as $m)
                         <li>
                             <a data-toggle="modal"
@@ -41,7 +40,6 @@
                         </li>
                     @endforeach
 
-                @endforeach
             </ul>
         </div>
 
@@ -96,6 +94,12 @@
                                         </optgroup>
 
                                     </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="legacy_percentage">Pondération historique (%) si aucune session d'examen n'est configurée</label>
+                                    <input type="number" id="legacy_percentage" name="legacy_percentage" class="form-control" min="0.01" max="100" step="0.01" value="50" required>
+                                    <small>Vérifiez ce pourcentage pour les anciennes notes ; il sert à afficher et enregistrer les notes sur 20.</small>
                                 </div>
 
                                 <input class="btn btn-success" type="submit" value="{{ trans('admin.confirmer') }}" autofocus>

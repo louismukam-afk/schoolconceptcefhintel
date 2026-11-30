@@ -48,6 +48,10 @@
 
         <hr>
 
+        @if(!$session_exam)
+            <div class="alert alert-warning">Aucune pondération d'examen n'est configurée pour cette année. La pondération historique sélectionnée est de {{ $pourcentage }} %. Pour la modifier, revenez à la sélection de l'épreuve.</div>
+        @endif
+
         <form accept-charset="UTF-8"
               role="form"
               method="POST"
@@ -62,6 +66,9 @@
             <input type="hidden" name="cycle"           value="{{ $id_cycle }}">
             <input type="hidden" name="nniveau"         value="{{ $id_nniveau }}">
             <input type="hidden" name="annee_scolaire"  value="{{ $anneeAffichee }}">
+            @if(!$session_exam)
+                <input type="hidden" name="legacy_percentage" value="{{ $pourcentage }}">
+            @endif
 
             <fieldset>
                 <?php $i = 0; ?>
