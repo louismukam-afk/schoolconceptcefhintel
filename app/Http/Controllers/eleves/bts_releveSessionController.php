@@ -209,7 +209,7 @@ public function generate(Request $request)
 
         $matieres = DB::table('matiere as m')
             ->join('classe_matiere as cm', 'm.id', '=', 'cm.id_matiere')
-            ->join('session_exams as se', function($join) use ($annee) {
+            ->leftJoin('session_exams as se', function($join) use ($annee) {
                 $join->on('se.id_classe_matiere', '=', 'cm.id')
                     ->where('se.annee_academique', '=', $annee);
             })

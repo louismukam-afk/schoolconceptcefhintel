@@ -784,7 +784,7 @@ Route::group(['middleware'=>'auth'],function (){
 
                 Route::get('/eleves/notes/edit','eleves\esticnoteController@index');
                 Route::get('/eleves/notes/show_esstic','eleves\esticnoteController@show');
-                Route::get('/eleves/notes/matieres/','eleves\esticnoteController@matiere');
+                Route::get('/eleves/notes/matieres_esstic/','eleves\esticnoteController@matiere');
                 Route::get('/eleves/notes/matieres/show_esstic/','eleves\esticnoteController@matiere_show');
                 Route::post('/eleves/notes/create1/{id}','eleves\esticnoteController@create');
                 Route::post('/eleves/notes/store_esstic/','eleves\esticnoteController@store');

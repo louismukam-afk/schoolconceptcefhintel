@@ -94,6 +94,7 @@
                                         </optgroup>
 
                                     </select>
+                                    <small id="sequence_help" class="text-muted"></small>
                                 </div>
 
                                 <div class="form-group">
@@ -113,9 +114,23 @@
     </div>
 
     <script>
+        var gradeExams = {!! json_encode(isset($epreuves) ? $epreuves : array()) !!};
         function choix_seq(idMatiere, idClasseMatiere) {
             document.getElementById("id").value                = idMatiere;
             document.getElementById("id_classe_matiere").value = idClasseMatiere;
+            var available = gradeExams[idMatiere];
+            var select = document.getElementById('sequence');
+            var first = null;
+            for (var i = 0; i < select.options.length; i++) {
+                var option = select.options[i];
+                option.disabled = !!available && !(Number(available[option.value]) > 0);
+                if (!option.disabled && first === null) first = option.value;
+            }
+            select.value = first === null ? '' : first;
+            document.querySelector('#choix_seq_form input[type="submit"]').disabled = first === null;
+            document.getElementById('sequence_help').textContent = available
+                ? (first === null ? 'Aucune épreuve ne possède de pondération pour cette matière.' : 'Les épreuves sans pondération sont indisponibles pour cette matière.')
+                : 'Aucune session d’examen configurée : vérifiez la pondération historique ci-dessous.';
         }
     </script>
 @endsection
