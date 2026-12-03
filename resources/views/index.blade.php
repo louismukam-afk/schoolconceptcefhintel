@@ -543,6 +543,7 @@ else{
     }
 
     function giveFocus(e) {
+        if (document.getElementById('access-print')) { return; }
         e.target.focus();
     }
 

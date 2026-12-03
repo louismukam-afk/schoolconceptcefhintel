@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Schema;
 use gesecole\parents;
 use gesecole\Services\EnregistrementService;
+use gesecole\Services\StudentFinancialStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\URL;
@@ -484,39 +485,54 @@ class enregistrementController extends Controller {
             $acces = $acces->first();
             $values['eleve'] = $eleve;
             $values['acces'] = $acces;
-            $values['access_decision'] = EnregistrementService::getStudentAccessStatus($id, $idCampus);
+            $this->validate($request, array('date_statut' => 'date_format:Y-m-d'));
+            $dateStatut = $request->input('date_statut', date('Y-m-d'));
+            $values['date_statut'] = $dateStatut;
+            $values['access_services'] = \DB::table('student_access_services')->where('id_campus', $idCampus)->orderBy('nom')->get();
+            $values['access_rows'] = \gesecole\Services\StudentAccessDecisions::latestForStudent($id, $idCampus, session('year'), $dateStatut);
+            $values['access_history'] = \DB::table('student_access_decisions as d')->join('student_access_services as s', 's.id', '=', 'd.id_service')
+                ->where('d.id_eleve', $id)->where('d.id_campus', $idCampus)->where('s.id_campus', $idCampus)
+                ->whereRaw("REPLACE(d.annee_scolaire, ' ', '') = ?", array(str_replace(' ', '', session('year'))))->where('d.created_at', '<', date('Y-m-d', strtotime($dateStatut.' +1 day')))
+                ->select('d.*', 's.nom as service_nom')->orderBy('d.created_at', 'desc')->orderBy('d.id', 'desc')->get();
+            $values['access_decision'] = \gesecole\Services\StudentAccessDecisions::aggregate($values['access_rows']);
 
 
-            $inscription = inscription::with('classe.niveau', 'nniveau.cycle')
+            $inscriptions = inscription::with('classe.niveau', 'nniveau.cycle')
                 ->where('id_eleve', '=', $id)
-                ->where('annee_scolaire', '=', \session('year'))
+                ->whereRaw("REPLACE(annee_scolaire, ' ', '') = ?", array(str_replace(' ', '', \session('year'))))
                 ->whereRaw($this->campusVisibilitySql('id_campus'), array($idCampus))
-                ->first();
+                ->get();
+
+            $inscription = null;
+            $requestedId = $request->input('id_inscription');
+            $selectedSessionId = $this->currentFormationSessionId();
+            foreach ($inscriptions as $candidate) {
+                if ($requestedId && (int) $candidate->id === (int) $requestedId) {
+                    $inscription = $candidate;
+                    break;
+                }
+            }
+            if (!$inscription && !$requestedId && $selectedSessionId) {
+                $sessionCandidates = array();
+                foreach ($inscriptions as $candidate) {
+                    if ((int) $candidate->id_formation_session === (int) $selectedSessionId) {
+                        $sessionCandidates[] = $candidate;
+                    }
+                }
+                if (count($sessionCandidates) === 1) { $inscription = $sessionCandidates[0]; }
+            }
+            if ($requestedId && !$inscription) { abort(404); }
+            if (!$inscription && !$requestedId && count($inscriptions) === 1) {
+                $inscription = $inscriptions->first();
+            }
+            if (count($inscriptions) > 1) {
+                $values['inscriptions_a_choisir'] = $inscriptions;
+            }
 
 	        if ($inscription) {
 	            $values['inscription'] = $inscription;
-                $solde = payement::where('id_eleve', '=', $id)
-                    ->where('type', '=', 0)
-                    ->where('id_inscription', '=', 0)
-                    ->where('annee_scolaire', '=', \session('year'))
-                    ->whereRaw($this->campusVisibilitySql('id_campus'), array($idCampus))
-                    ->sum('montant');
-
-                $values['solde'] = $solde;
-
-
-                $scolarite = scolarite::forInscription($inscription);
-                $bourseQuery = bourse::where('id_eleve', '=', $id)
-                    ->where('annee_scolaire', '=', session('year'));
-                if (Schema::hasColumn('bourses', 'id_campus')) {
-                    $bourseQuery->whereRaw($this->campusVisibilitySql('id_campus'), array($idCampus));
-                }
-                $bourse = $bourseQuery->first();
-                if ($bourse) {
-                    $values['montant_bourse'] = $bourse->montant;
-                }
-
-                $values['scolarite'] = $scolarite;
+                $values['financialStatus'] = StudentFinancialStatus::calculate($inscription,
+                    $this->campusVisibilitySql('id_campus'), $idCampus);
             }
         }
 
@@ -525,145 +541,12 @@ class enregistrementController extends Controller {
 
 
     public function set_status(Request $request) {
-	    $status = $request->input('status');
-	    $id = $request->input('id');
-        $idCampus = $this->currentCampusId();
-	    $date_debut = $request->input('date_debut');
-
-	    $date_fin = $request->input('date_fin');
-	    $montant = $request->input('montant');
-	    $eleve = eleve::find($id);
-
-	    if($eleve) {
-            $inscription = inscription::where('id_eleve', '=', $id)
-                ->where('annee_scolaire', '=', \session('year'))
-                ->where('id_campus', '=', $idCampus)
-                ->first();
-
-            if(!$inscription) {
-                return redirect()->to(URL::previous());
-            }
-
-            $current_user = \Auth::user();
-
-            $acces = acces_eleve::where('annee_scolaire', '=', \session('year'))
-                ->where('id_eleve', '=', $id);
-            if(Schema::hasColumn('acces_eleves', 'id_campus')) {
-                $acces->where('id_campus', '=', $idCampus);
-            }
-            $acces = $acces->first();
-
-            if($acces == null) {
-                $acces = new acces_eleve();
-                $acces->annee_scolaire = \session('year');
-                $acces->id_eleve = $id;
-                if(Schema::hasColumn('acces_eleves', 'id_campus')) {
-                    $acces->id_campus = $idCampus;
-                }
-                $acces->id_creator = $current_user->id;
-
-                if($status == 1) {
-                    $acces->edition_details = 'decision = '. Vars::DECISION_ALLOW;
-                } else {
-                    $acces->edition_details = 'decision = '. Vars::DECISION_DENY;
-                }
-            }
-            $acces->id_last_editor = $current_user->id;
-
-            if ($date_debut) {
-                $acces->date_debut = $date_debut;
-            }
-            if ($date_fin) {
-                $acces->date_fin = $date_fin;
-            }
-
-            if ($montant) {
-                $acces->montant = $montant;
-            }
-
-            if($status == 1) {
-                $acces->decision = Vars::DECISION_ALLOW;
-            } else {
-                $acces->decision = Vars::DECISION_DENY;
-            }
-
-            $acces->save();
-        }
-
-	    return redirect()->to(URL::previous());
-
+        return redirect()->to(url('/inscriptions/eleve/status').'?id='.(int) $request->input('id'))
+            ->with('access_message', 'Veuillez choisir un service et renseigner le motif et le livrable.');
     }
 
     public function set_multi_status(Request $request) {
-        $status = $request->input('status');
-        $ids = $request->input('ids');
-        $current_user = \Auth::user();
-        $idCampus = $this->currentCampusId();
-        $date_debut = $request->input('date_debut');
-	    $date_fin = $request->input('date_fin');
-	    $montant = $request->input('montant');
-
-        foreach ($ids as $id) {
-            $eleve = eleve::find($id);
-            if($eleve) {
-                $inscription = inscription::where('id_eleve', '=', $id)
-                    ->where('annee_scolaire', '=', \session('year'))
-                    ->where('id_campus', '=', $idCampus)
-                    ->first();
-
-                if(!$inscription) {
-                    continue;
-                }
-
-                $acces = acces_eleve::where('annee_scolaire', '=', \session('year'))
-                    ->where('id_eleve', '=', $id);
-                if(Schema::hasColumn('acces_eleves', 'id_campus')) {
-                    $acces->where('id_campus', '=', $idCampus);
-                }
-                $acces = $acces->first();
-
-                if($acces == null) {
-                    $acces = new acces_eleve();
-                    $acces->annee_scolaire = \session('year');
-                    $acces->id_eleve = $id;
-                    if(Schema::hasColumn('acces_eleves', 'id_campus')) {
-                        $acces->id_campus = $idCampus;
-                    }
-                    $acces->id_creator = $current_user->id;
-                    if($status == 1) {
-                        $acces->edition_details = 'decision = '. Vars::DECISION_ALLOW;
-                    } else {
-                        $acces->edition_details = 'decision = '. Vars::DECISION_DENY;
-
-                    }
-
-                }
-                $acces->id_last_editor = $current_user->id;
-                if ($date_debut) {
-                    $acces->date_debut = $date_debut;
-                }
-                if ($date_fin) {
-                    $acces->date_fin = $date_fin;
-                }
-                if ($montant) {
-                    $acces->montant = $montant;
-                }
-
-                if($status == 1) {
-                    $acces->decision = Vars::DECISION_ALLOW;
-                } else {
-                    $acces->decision = Vars::DECISION_DENY;
-                }
-
-                $acces->save();
-            }
-
-        }
-
-
-
-        return response()->json('OK');
-
+        return response()->json(array('error' => 'Utilisez la fiche de chaque etudiant pour choisir les services, le motif et le livrable.'), 409);
     }
 
     public function get_status(Request $request) {

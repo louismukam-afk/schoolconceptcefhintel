@@ -1,6 +1,7 @@
 <?php
 use Illuminate\Support\Facades\DB;
 use gesecole\Services\ReceiptBalance;
+use gesecole\Services\StudentFinancialStatus;
 use gesecole\Services\October2026Assignments;
 
 class ReceiptAndOctoberSessionsTest extends TestCase {
@@ -46,7 +47,7 @@ class ReceiptAndOctoberSessionsTest extends TestCase {
     }
     public function testTuitionIncludesLinkedAndUnlinkedPaymentsButSeparatesFeesCampusYearAndSession() {
         $this->payment(1, 300);
-        $this->payment(2, 100, 0, array('id_inscription' => 0));
+        $this->payment(2, 100, 0, array('id_inscription' => 0, 'annee_scolaire' => '2026 - 2027'));
         $this->payment(3, 100, -1);
         $this->payment(4, 100, 7);
         $this->payment(5, 9000, 0, array('id_campus' => 2));
@@ -91,6 +92,39 @@ class ReceiptAndOctoberSessionsTest extends TestCase {
         $this->assertEquals(900, $balance['reste']);
         $this->assertEquals(0, $balance['montant_bourse']);
         $this->assertTrue($balance['bourse_a_verifier']);
+    }
+    public function testStudentStatusShowsTuitionRegistrationFeesAndGrantForOneRegistration() {
+        DB::table('scolarite')->where('id', 100)->update(array('tranche1' => 400, 'tranche2' => 600));
+        $this->payment(1, 300);
+        $this->payment(2, 100, 0, array('id_inscription' => 0, 'annee_scolaire' => '2026 - 2027'));
+        $this->payment(3, 100, -1);
+        $this->payment(4, 50, 7);
+        $this->payment(5, 9000, 0, array('id_campus' => 2));
+        $this->payment(6, 9000, 0, array('id_formation_session' => 5));
+        $this->payment(7, 9000, 0, array('id_inscription' => 999));
+        DB::table('bourses')->insert(array('id' => 1, 'id_eleve' => 101, 'id_campus' => 1,
+            'annee_scolaire' => '2026-2027', 'montant' => 200));
+        $status = StudentFinancialStatus::calculate(gesecole\inscription::find(1), 'id_campus = ?', 1);
+        $this->assertEquals(1300, $status['total_prevu']);
+        $this->assertEquals(550, $status['total_paye']);
+        $this->assertEquals(200, $status['total_bourse']);
+        $this->assertEquals(550, $status['total_reste']);
+        $this->assertEquals(400, $status['rows'][1]['paye']);
+        $this->assertEquals(150, $status['rows'][2]['reste']);
+        $this->assertEquals(400, $status['tranches'][0]['couvert']);
+        $this->assertEquals(200, $status['tranches'][1]['couvert']);
+    }
+    public function testStudentStatusDoesNotAssignLegacyPaymentsOrGrantToTwoRegistrations() {
+        DB::table('inscription')->insert(array('id' => 2, 'id_eleve' => 101, 'annee_scolaire' => '2026-2027',
+            'id_campus' => 1, 'id_formation_session' => 5, 'id_scolarite' => 100));
+        $this->payment(1, 100);
+        $this->payment(2, 500, 0, array('id_inscription' => 0));
+        DB::table('bourses')->insert(array('id' => 1, 'id_eleve' => 101, 'id_campus' => 1,
+            'annee_scolaire' => '2026-2027', 'montant' => 200));
+        $status = StudentFinancialStatus::calculate(gesecole\inscription::find(1), 'id_campus = ?', 1);
+        $this->assertEquals(100, $status['rows'][1]['paye']);
+        $this->assertEquals(0, $status['total_bourse']);
+        $this->assertTrue($status['bourse_a_verifier']);
     }
     public function testHistoricalMigrationHasInclusiveDatesPreservesOtherYearsAndCanBeRolledBack() {
         foreach (array(array(2, '2026-11-15', '2026-2027'), array(3, '2026-06-30', '2026-2027'),

@@ -87,6 +87,12 @@ Route::group(['middleware'=>'auth'],function (){
 
 
 
+        Route::get('/inscriptions/acces/services', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@services']);
+        Route::post('/inscriptions/acces/services', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@storeService']);
+        Route::post('/inscriptions/acces/services/{id}/periode', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@updateServicePeriod']);
+        Route::post('/inscriptions/acces/decision', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@decide']);
+        Route::get('/inscriptions/acces/rapport', 'inscriptions\StudentAccessController@report');
+
         //Tableau de bord d'admin
         Route::any('/inscriptions/eleve/set-status',['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\enregistrementController@set_status']);
         Route::post('/inscriptions/eleve/set-multi-status',['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\enregistrementController@set_multi_status']);
@@ -741,7 +747,6 @@ Route::group(['middleware'=>'auth'],function (){
                 //proces verbal soa
 
 
-                Route::get('/eleves/', 'eleves\eleveController@index');
                 Route::get('/eleves/soa/','eleves\soanoteController@index2');
 
                 Route::get('/eleves/notes/edit_soa','eleves\soanoteController@index');
@@ -766,7 +771,6 @@ Route::group(['middleware'=>'auth'],function (){
 
                 //proces verbal ndere
 
-                Route::get('/eleves/', 'eleves\eleveController@index');
                 Route::get('/eleves/ndere/','eleves\nderenoteController@index2');
 
                 Route::get('/eleves/notes/edit_ndere','eleves\nderenoteController@index');
@@ -779,7 +783,6 @@ Route::group(['middleware'=>'auth'],function (){
 
                 //proces verbal estic
 
-                Route::get('/eleves/', 'eleves\eleveController@index');
                 Route::get('/eleves/estic/','eleves\esticnoteController@index2');
 
                 Route::get('/eleves/notes/edit','eleves\esticnoteController@index');

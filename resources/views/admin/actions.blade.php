@@ -199,6 +199,9 @@
 
                 <legend class="text-uppercase " style="margin-top: 15px">@lang('menu.gestion_notes')</legend>
                 <div class="col-md-12 alert alert-warning">
+                    <div class="col-md-12">
+                        <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT}}" @if(in_array(\gesecole\Action::ACTION_STUDENT, $actions_array)) checked @endif> Accès au module élèves</span>
+                    </div>
                     <div class="col-md-6">
                         <fieldset >
                             <div >

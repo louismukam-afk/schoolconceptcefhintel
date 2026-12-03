@@ -27,6 +27,7 @@
             </div>
         </div>
         @endif
+        @if(Auth::user()->canDoAction(array(\gesecole\Action::ACTION_STUDENT_NOTE, \gesecole\Action::ACTION_STUDENT_NOTE_CU, \gesecole\Action::ACTION_STUDENT_REPORT_NOTE)))
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">
                 <a href="{{URL::to('/eleves/releves_bts/')}}">
@@ -139,6 +140,7 @@
                 </a>
             </div>
         </div>
+        @endif
     </div>
 @endsection
 

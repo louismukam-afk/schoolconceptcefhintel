@@ -404,7 +404,7 @@ class payementController extends Controller {
 	 */
     public function update(Request $request)
     {
-        $this->validate($request, array('id' => 'required|integer', 'montant' => 'required|numeric|min:0.01'));
+        $this->validate($request, array('id' => 'required|integer', 'montant' => 'required|numeric|min:0'));
         DB::transaction(function() use ($request) {
             $p = payement::where('id', $request->input('id'))->where('annee_scolaire', session('year'))
                 ->whereRaw($this->campusVisibilitySql('id_campus'), array($this->currentCampusId()))->lockForUpdate()->first();

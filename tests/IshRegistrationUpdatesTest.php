@@ -126,6 +126,10 @@ class IshRegistrationUpdatesTest extends TestCase {
         $controller->update(Request::create('/', 'POST', array('id' => $payment->id, 'montant' => 80)));
         $this->assertEquals(80, DB::table('mouvements_financiers')->first()->montant);
         $this->assertEquals(1080, DB::table('caisses')->where('id', 5)->first()->solde);
+        $controller->update(Request::create('/', 'POST', array('id' => $payment->id, 'montant' => 0)));
+        $this->assertEquals(0, DB::table('payement')->first()->montant);
+        $this->assertEquals(0, DB::table('mouvements_financiers')->first()->montant);
+        $this->assertEquals(1000, DB::table('caisses')->where('id', 5)->first()->solde);
     }
 
     public function testPaymentKeepsItsRegistrationLinkAndContributesToTheProfileBalance()

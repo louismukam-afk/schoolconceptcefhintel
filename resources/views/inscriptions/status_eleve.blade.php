@@ -4,6 +4,26 @@
         .big-title{
             display: none;
         }
+        .financial-print-identity { display: none; }
+        .access-print-identity { display:none; }
+        @media print {
+            @page { margin: 10mm; }
+            body.access-print * { visibility:hidden; }
+            body.access-print #access-print, body.access-print #access-print * { visibility:visible; }
+            body.access-print #access-print { position:absolute; left:0; top:0; width:100%; }
+            body.access-print .access-print-identity { display:block; }
+            body.access-print .no-access-print { display:none; }
+            body.access-print .table-responsive { overflow:visible; }
+            body.access-print tr { page-break-inside:avoid; }
+            body.financial-print * { visibility: hidden; }
+            body.financial-print #financial-print, body.financial-print #financial-print * { visibility: visible; }
+            body.financial-print #financial-print { position: absolute; left: 0; top: 0; width: 100%; }
+            body.financial-print #financial-print .financial-print-identity { display: block; }
+            body.financial-print #financial-print .financial-print-button { display: none; }
+            body.financial-print #financial-print .table-responsive { overflow: visible; }
+            body.financial-print #financial-print table { width: 100%; }
+            body.financial-print #financial-print tr { page-break-inside: avoid; }
+        }
     </style>
     <input style="opacity: 0" type="text" id="qrcode-input" name="qrcode" autofocus>
     <div id="scan-error-message" class="hidden text-center" >
@@ -31,25 +51,12 @@
                 </div>
             @endif
 
-            @if(\Auth::user()->canDoAction(\gesecole\Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE))
-                <div class="row">
-                    <div class="col-md-12" style="margin-bottom: 10px">
-                        <button class="btn btn-success" onclick="toggleScanStatus(); allowStudentAccess({{ $eleve->id }})"
-                        ><span class="glyphicon glyphicon-plus"></span>@lang('admin.allow_student_access')</button>
-                        <a href="{{url('/inscriptions/eleve/set-status?status=0&id='. $eleve->id)}}" class="btn btn-danger"> @lang('admin.deny_student_access')</a>
-                    </div>
-
-                        <div class="btn-group">
-                            {{--<a href="{{url('/inscriptions/eleve/set-status?status=1&id='. $eleve->id)}}" class="btn btn-success"> @lang('admin.allow_student_access')</a>--}}
-                        </div>
-                    </div>
-                </div>
-            @endif
+            @include('inscriptions.access_status')
 
         @endif
 
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 @if(isset($eleve))
                     <div class="alert alert-info">
                         <a href="{{url('/inscriptions/enregistrement/edit',$eleve->id)}}"><h3 class="text-uppercase"><span class="glyphicon glyphicon-user"></span> <strong>{{$eleve->nom . ' ' . $eleve->prenom}}</strong></h3></a>
@@ -61,126 +68,38 @@
                     <h4><strong>@lang('admin.filiere'): </strong> {{App::getLocale() == 'en' ? $inscription->classe->niveau->nom_anglais : $inscription->classe->niveau->nom}}</h4>
                     <h4><strong>@lang('admin.classe'):</strong> {{App::getLocale() == 'en' ? $inscription->classe->nom_anglais : $inscription->classe->nom}}</h4>
                     <h4><strong>@lang('admin.nniveau'):</strong> {{$inscription->nniveau->nom}}</h4>
-                @else
+                @elseif(!isset($inscriptions_a_choisir))
                     <h3 style="color: red">@lang('inscription.pas_inscrit')</h3>
+                @endif
+                @if(isset($inscriptions_a_choisir))
+                    <h4>Choisir une inscription</h4>
+                    <div class="list-group">
+                        @foreach($inscriptions_a_choisir as $choix)
+                            <a class="list-group-item{{ isset($inscription) && $inscription->id == $choix->id ? ' active' : '' }}" href="{{ url('/inscriptions/eleve/status').'?id='.$eleve->id.'&id_inscription='.$choix->id }}">
+                                {{ $choix->classe ? $choix->classe->nom : 'Inscription #'.$choix->id }}
+                                @if($choix->date_inscription) - {{ $choix->date_inscription }} @endif
+                                @if($choix->id_formation_session) (session {{ $choix->id_formation_session }}) @endif
+                            </a>
+                        @endforeach
+                    </div>
                 @endif
 
             </div>
 
-            <div class="col-md-6">
-                @if(isset($inscription) && isset($scolarite) )
-                    <div class="panel panel-primary">
-                        <div class="panel-heading">
-                            <div class="panel-title">  <h4><strong>@lang('admin.schoolfees')</strong></h4>
-                            </div>
-
+            <div class="col-md-8">
+                @if(isset($inscription) && isset($financialStatus))
+                    <div id="financial-print">
+                        <div class="financial-print-identity">
+                            <h3>{{ $eleve->nom }} {{ $eleve->prenom }}</h3>
+                            <p><strong>@lang('admin.filiere') :</strong> {{ App::getLocale() == 'en' ? $inscription->classe->niveau->nom_anglais : $inscription->classe->niveau->nom }}<br>
+                                <strong>@lang('admin.classe') :</strong> {{ App::getLocale() == 'en' ? $inscription->classe->nom_anglais : $inscription->classe->nom }}<br>
+                                <strong>@lang('admin.nniveau') :</strong> {{ $inscription->nniveau->nom }}</p>
                         </div>
-                        <div class="panel-body">
-                            <table class="table table-bordered table-stripped">
-                                <thead>
-                                <th></th>
-                                <th>@lang('admin.montant')</th>
-                                <th>@lang('admin.status')</th>
-                                </thead>
-                                <tbody>
-                                @if($scolarite->tranche1 > 0)
-                                    <tr>
-                                        <td><strong>@lang('admin.tranche1')</strong></td>
-                                        <td>{{$scolarite->tranche1 . ' ' . trans('inscription.devise')}}</td>
-                                        <td class="text-center">
-                                            @if($solde - $scolarite->tranche1 >= 0)
-                                                <span style="color: green; font-size: 22px" class="fa fa-check-circle"></span>
-                                            @elseif($scolarite->tranche1 - $solde >= $scolarite->tranche1)
-                                                <span style="color: red; font-size: 22px" class="fa fa-ban"></span>
-                                            @else
-                                                <span style="color: orangered">@lang('admin.reste') {{ ($scolarite->tranche1 - $solde . ' ' . trans('inscription.devise')) }}</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endif
-                                @if($scolarite->tranche2 > 0)
-                                    <tr>
-                                        <td><strong>@lang('admin.tranche2')</strong></td>
-                                        <td>{{$scolarite->tranche2 . ' ' . trans('inscription.devise')}}</td>
-                                        <td class="text-center">
-                                            @if($solde - ($scolarite->tranche1 + $scolarite->tranche2) >= 0)
-                                                <span style="color: green; font-size: 22px" class="fa fa-check-circle"></span>
-                                            @elseif(($scolarite->tranche1 + $scolarite->tranche2) - $solde >= $scolarite->tranche2)
-                                                <span style="color: red; font-size: 22px" class="fa fa-ban"></span>
-                                            @else
-                                                <span style="color: orangered">@lang('admin.reste') {{ (($scolarite->tranche1 + $scolarite->tranche2) - $solde . ' ' . trans('inscription.devise')) }}</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endif
-                                @if($scolarite->tranche3 > 0)
-                                    <tr>
-                                        <td><strong>@lang('admin.tranche3')</strong></td>
-                                        <td>{{$scolarite->tranche3 . ' ' . trans('inscription.devise')}}</td>
-                                        <td class="text-center">
-                                            @if($solde - ($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3) >= 0)
-                                                <span style="color: green; font-size: 22px" class="fa fa-check-circle"></span>
-                                            @elseif(($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3) - $solde >= $scolarite->tranche3)
-                                                <span style="color: red; font-size: 22px" class="fa fa-ban"></span>
-                                            @else
-                                                <span style="color: orangered">@lang('admin.reste') {{ (($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3) - $solde . ' ' . trans('inscription.devise')) }}</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endif
-                                @if($scolarite->tranche4 > 0)
-                                    <tr>
-                                        <td><strong>@lang('admin.tranche4')</strong></td>
-                                        <td>{{$scolarite->tranche4 . ' ' . trans('inscription.devise')}}</td>
-                                        <td class="text-center">
-                                            @if($solde - ($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3 + $scolarite->tranche4) >= 0)
-                                                <span style="color: green; font-size: 22px" class="fa fa-check-circle"></span>
-                                            @elseif(($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3 + $scolarite->tranche4) - $solde >= $scolarite->tranche4)
-                                                <span style="color: red; font-size: 22px" class="fa fa-ban"></span>
-                                            @else
-                                                <span style="color: orangered">@lang('admin.reste') {{ (($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3 + $scolarite->tranche4) - $solde . ' ' . trans('inscription.devise')) }}</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endif
-                                @if($scolarite->tranche5 > 0)
-                                    <tr>
-                                        <td><strong>@lang('admin.tranche5')</strong></td>
-                                        <td>{{$scolarite->tranche5 . ' ' . trans('inscription.devise')}}</td>
-                                        <td class="text-center">
-                                            @if($solde - ($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3 + $scolarite->tranche4 + $scolarite->tranche5) >= 0)
-                                                <span style="color: green; font-size: 22px" class="fa fa-check-circle"></span>
-                                            @elseif(($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3 + $scolarite->tranche4 + $scolarite->tranche5) - $solde >= $scolarite->tranche5)
-                                                <span style="color: red; font-size: 22px" class="fa fa-ban"></span>
-                                            @else
-                                                <span style="color: orangered">@lang('admin.reste') {{ (($scolarite->tranche1 + $scolarite->tranche2 + $scolarite->tranche3 + $scolarite->tranche4+ $scolarite->tranche5) - $solde . ' ' . trans('inscription.devise')) }}</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endif
-                                @if(isset($montant_bourse))
-                                    <tr>
-                                        <td><strong style="color: green;">@lang('admin.bourse')</strong></td>
-                                        <td></td>
-                                        <td style="color: green;" class="text-center">{{$montant_bourse . ' ' . trans('inscription.devise')}}</td>
-                                        <td class="text-center hidden">
-                                            <span style="color: green; font-size: 22px" class="fa fa-check-circle"></span>
-                                        </td>
-                                    </tr>
-                                @endif
-                                </tbody>
-                                <tfoot>
-                                <tr>
-                                    <?php $scolariteOk = ($scolarite->total - ($solde + (isset($montant_bourse) ? $montant_bourse : 0))) <= 0?>
-                                    <td><strong>@lang('admin.total')</strong></td>
-                                    <td>{{ $scolarite->total }} {{trans('inscription.devise')}}</td>
-                                    <td class="text-center" style="color: @if($scolariteOk) green @else orangered @endif">{{ $solde + (isset($montant_bourse) ? $montant_bourse : 0) }} {{trans('inscription.devise')}}</td>
-                                </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+                        <button type="button" class="btn btn-default financial-print-button" onclick="printFinancial()" style="margin-bottom: 10px">
+                            <span class="glyphicon glyphicon-print"></span> Imprimer la situation financière
+                        </button>
+                        @include('inscriptions.status_financial')
                     </div>
-
                 @endif
 
             </div>
@@ -190,6 +109,31 @@
     </div>
 
     <script>
+        function printAccess() { document.body.classList.add('access-print'); window.print(); document.body.classList.remove('access-print'); }
+        function printFinancial() { document.body.classList.add('financial-print'); window.print(); document.body.classList.remove('financial-print'); }
+        function updateAccessPeriodFields() {
+            var requiresPeriod = $('#access-decision').val() === '1' && $('.access-service-choice:checked[data-period="1"]').length > 0;
+            $('#access-period-fields').toggle(requiresPeriod);
+            $('#access-valid-from, #access-valid-until').prop('required', requiresPeriod);
+            var moratorium = requiresPeriod && $('#access-moratorium').is(':checked');
+            $('#access-moratorium-fields').toggle(moratorium);
+            $('#access-moratorium-amount, #access-moratorium-due').prop('required', moratorium);
+        }
+        function openAccessDecision() {
+            if (typeof disableScan === 'function') { disableScan(); }
+            updateAccessPeriodFields();
+            $('#access-decision-modal').modal('show');
+        }
+        $(function () {
+            $('.access-service-choice, #access-decision, #access-moratorium').on('change', updateAccessPeriodFields);
+            $('#access-decision-modal').on('hidden.bs.modal', function () {
+                if (typeof enableScan === 'function' && !scanActivated) { enableScan(); }
+            });
+            $('#access-decision-form').on('submit', function (event) {
+                if (!$('.access-service-choice:checked').length) { event.preventDefault(); alert('Veuillez choisir au moins un service.'); }
+            });
+            @if(count($errors) && old('id_eleve')) openAccessDecision(); @endif
+        });
         function toggleScanStatus() {
             if (scanActivated) {
                 disableScan()

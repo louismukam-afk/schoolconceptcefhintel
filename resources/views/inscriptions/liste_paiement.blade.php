@@ -53,7 +53,7 @@
                                 <fieldset>
                                     <div class="form-group">
                                         <label >{{  trans('inscription.montant')  }} : <span class="required">*</span></label>
-                                        <input class="form-control" id="edit_montant" name="montant" type="number"  value="{{ old('montant') }}" required autofocus>
+                                        <input class="form-control" id="edit_montant" name="montant" type="number" min="0" value="{{ old('montant') }}" required autofocus>
                                     </div>
                                     <input class="btn  btn-success " type="submit" value="{{  trans('admin.confirmer')  }}">
                                 </fieldset>
