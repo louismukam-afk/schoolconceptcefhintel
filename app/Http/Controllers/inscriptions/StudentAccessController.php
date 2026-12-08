@@ -31,6 +31,59 @@ class StudentAccessController extends Controller
         return redirect()->back()->with('access_message', 'Service cree.');
     }
 
+    public function updateService(Request $request, $id)
+    {
+        $this->validate($request, array('nom' => 'required|max:255', 'description' => 'max:5000'));
+        $campus = $this->currentCampusId();
+        $service = DB::table('student_access_services')->where('id_campus', $campus)->where('id', (int) $id)->first();
+        if (!$service) { abort(404); }
+        $name = trim($request->input('nom'));
+        if ($name === '') { return redirect()->back()->withErrors(array('nom' => 'Le nom est obligatoire.'))->withInput(); }
+        if (DB::table('student_access_services')->where('id_campus', $campus)->where('nom', $name)->where('id', '<>', $service->id)->exists()) {
+            return redirect()->back()->withErrors(array('nom' => 'Ce service existe deja dans ce campus.'))->withInput();
+        }
+        DB::table('student_access_services')->where('id_campus', $campus)->where('id', $service->id)->update(array(
+            'nom' => $name, 'description' => $request->input('description'),
+            'requires_period' => $request->input('requires_period') ? true : false, 'updated_at' => date('Y-m-d H:i:s')));
+        return redirect()->to(url('/inscriptions/acces/services'))->with('access_message', 'Service modifie.');
+    }
+
+    public function deleteService($id)
+    {
+        $campus = $this->currentCampusId();
+        $deleted = DB::transaction(function () use ($campus, $id) {
+            $service = DB::table('student_access_services')->where('id_campus', $campus)->where('id', (int) $id)->lockForUpdate()->first();
+            if (!$service) { abort(404); }
+            if (DB::table('student_access_decisions')->where('id_service', $service->id)->exists()) { return false; }
+            DB::table('student_access_services')->where('id_campus', $campus)->where('id', $service->id)->delete();
+            return true;
+        });
+        if (!$deleted) { return redirect()->back()->withErrors(array('service' => 'Ce service ne peut pas etre supprime : des decisions lui sont rattachees. Leur historique et les refus actifs doivent etre conserves.')); }
+        return redirect()->back()->with('access_message', 'Service supprime.');
+    }
+
+    public function searchStudents(Request $request)
+    {
+        $this->validate($request, array('search' => 'max:255'));
+        $search = trim((string) $request->input('search', ''));
+        $students = null;
+        if ($search !== '') {
+            $campus = $this->currentCampusId();
+            $visibility = $this->campusVisibilitySql('i.id_campus');
+            $year = str_replace(' ', '', session('year'));
+            $pattern = '%'.$search.'%';
+            $students = DB::table('eleve as e')->whereExists(function ($query) use ($campus, $visibility, $year) {
+                $query->select(DB::raw('1'))->from('inscription as i')->whereRaw('i.id_eleve = e.id')
+                    ->whereRaw($visibility, array($campus))->whereRaw("REPLACE(i.annee_scolaire, ' ', '') = ?", array($year));
+            })->where(function ($query) use ($pattern, $search) {
+                $query->whereRaw("LOWER(COALESCE(e.nom, '') || ' ' || COALESCE(e.prenom, '')) LIKE LOWER(?)", array($pattern))
+                    ->orWhereRaw("LOWER(COALESCE(e.matricule, '')) LIKE LOWER(?)", array($pattern))
+                    ->orWhereRaw('CAST(e.id AS TEXT) = ?', array($search));
+            })->select('e.id', 'e.nom', 'e.prenom', 'e.matricule')->orderBy('e.nom')->orderBy('e.prenom')->paginate(30);
+        }
+        return view('inscriptions.access_student_search', array('titre' => 'Recherche de statut etudiant', 'search' => $search, 'students' => $students));
+    }
+
     public function updateServicePeriod(Request $request, $id)
     {
         $campus = $this->currentCampusId();
@@ -75,7 +128,12 @@ class StudentAccessController extends Controller
             }
         }
         DB::transaction(function () use ($campus, $id, $services, $decision, $motif, $livrable, $start, $end, $hasMoratorium, $amount, $due) {
-            foreach ($services as $service) {
+            $locked = DB::table('student_access_services')->where('id_campus', $campus)->whereIn('id', array_map(function ($service) { return $service->id; }, $services))->orderBy('id')->lockForUpdate()->get();
+            if (count($locked) !== count($services)) { abort(409); }
+            $periodSettings = array();
+            foreach ($services as $service) { $periodSettings[$service->id] = (bool) $service->requires_period; }
+            foreach ($locked as $service) {
+                if ($periodSettings[$service->id] !== (bool) $service->requires_period) { abort(409); }
                 $period = $decision === Vars::DECISION_ALLOW && $service->requires_period;
                 DB::table('student_access_decisions')->insert(array('id_campus' => $campus, 'id_eleve' => $id,
                     'id_service' => $service->id, 'annee_scolaire' => session('year'), 'decision' => $decision,

@@ -90,6 +90,9 @@ Route::group(['middleware'=>'auth'],function (){
         Route::get('/inscriptions/acces/services', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@services']);
         Route::post('/inscriptions/acces/services', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@storeService']);
         Route::post('/inscriptions/acces/services/{id}/periode', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@updateServicePeriod']);
+        Route::post('/inscriptions/acces/services/{id}/modifier', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@updateService']);
+        Route::post('/inscriptions/acces/services/{id}/supprimer', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@deleteService']);
+        Route::get('/inscriptions/acces/recherche', ['middleware' => 'action', 'action' => Action::ACTION_REGISTRATION_SUBSCRIPTION, 'uses' => 'inscriptions\StudentAccessController@searchStudents']);
         Route::post('/inscriptions/acces/decision', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, 'uses' => 'inscriptions\StudentAccessController@decide']);
         Route::get('/inscriptions/acces/rapport', 'inscriptions\StudentAccessController@report');
 

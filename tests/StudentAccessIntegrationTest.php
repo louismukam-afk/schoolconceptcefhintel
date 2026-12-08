@@ -146,6 +146,42 @@ class StudentAccessIntegrationTest extends TestCase
         foreach ($onDue as $item) { if ((int) $item->id_service === (int) $service) { $this->assertEquals(Vars::DECISION_ALLOW, $item->decision); } }
     }
 
+    public function testServiceEditingAndSafeDeletionAreScopedToCampus()
+    {
+        session(array('year' => '2026-2027', 'campus_id' => 1));
+        $now = date('Y-m-d H:i:s');
+        $id = DB::table('student_access_services')->insertGetId(array('id_campus' => 1, 'nom' => 'A modifier', 'created_at' => $now, 'updated_at' => $now));
+        $other = DB::table('student_access_services')->insertGetId(array('id_campus' => 2, 'nom' => 'Autre campus', 'created_at' => $now, 'updated_at' => $now));
+        $controller = new \gesecole\Http\Controllers\inscriptions\StudentAccessController();
+        $controller->updateService(\Illuminate\Http\Request::create('/modifier', 'POST', array('nom' => 'Nom modifie', 'description' => 'Description', 'requires_period' => 1)), $id);
+        $row = DB::table('student_access_services')->where('id', $id)->first();
+        $this->assertEquals('Nom modifie', $row->nom);
+        $this->assertTrue((bool) $row->requires_period);
+        $controller->deleteService($id);
+        $this->assertFalse(DB::table('student_access_services')->where('id', $id)->exists());
+        $historical = DB::table('student_access_decisions')->first()->id_service;
+        $controller->deleteService($historical);
+        $this->assertTrue(DB::table('student_access_services')->where('id', $historical)->exists());
+        try { $controller->deleteService($other); $this->fail('Un service d un autre campus doit etre protege'); }
+        catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) { $this->assertEquals(404, $e->getStatusCode()); }
+    }
+
+    public function testStudentStatusSearchIsLimitedToCampusAndYear()
+    {
+        session(array('year' => '2026-2027', 'campus_id' => 1));
+        DB::statement('CREATE TEMP TABLE inscription ON COMMIT DROP AS SELECT * FROM public.inscription WITH NO DATA');
+        DB::statement('CREATE TEMP TABLE eleve ON COMMIT DROP AS SELECT * FROM public.eleve WITH NO DATA');
+        DB::table('eleve')->insert(array('id' => 771, 'nom' => 'Test Recherche', 'prenom' => 'Alice', 'matricule' => 'ABC77'));
+        DB::table('eleve')->insert(array('id' => 772, 'nom' => 'Test Recherche', 'prenom' => 'Bob', 'matricule' => 'ABC78'));
+        DB::table('inscription')->insert(array('id' => 881, 'id_eleve' => 771, 'id_campus' => 1, 'annee_scolaire' => '2026-2027'));
+        DB::table('inscription')->insert(array('id' => 882, 'id_eleve' => 772, 'id_campus' => 2, 'annee_scolaire' => '2026-2027'));
+        $controller = new \gesecole\Http\Controllers\inscriptions\StudentAccessController();
+        $view = $controller->searchStudents(\Illuminate\Http\Request::create('/inscriptions/acces/recherche', 'GET', array('search' => 'ABC')));
+        $data = $view->getData();
+        $this->assertEquals(1, $data['students']->total());
+        $this->assertEquals(771, $data['students']->items()[0]->id);
+    }
+
     public function testTuitionAuthorizationRequiresDatesOnTheServer()
     {
         session(array('year' => '2026-2027', 'campus_id' => 1));

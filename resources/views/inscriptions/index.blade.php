@@ -5,6 +5,14 @@
         <span class="fa fa-3x fa-users"> {{ $nb_eleves.' '.trans('admin.inscrits')}}</span>
     </div>
     <div class="row text-center pad-top">
+        @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE))
+            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6"><div class="div-square"><a href="{{ url('/inscriptions/acces/services') }}"><i class="fa fa-building fa-5x"></i><h4>G&eacute;rer les services d'acc&egrave;s</h4></a></div></div>
+        @endif
+        @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_REGISTRATION_SUBSCRIPTION))
+            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6"><div class="div-square"><a href="{{ url('/inscriptions/acces/recherche') }}"><i class="fa fa-search fa-5x"></i><h4>Rechercher le statut d'un &eacute;tudiant</h4></a></div></div>
+        @endif
+    </div>
+    <div class="row text-center pad-top">
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">
                 <a href="{{URL::to('/inscriptions/enregistrement/create')}}" >
