@@ -24,7 +24,11 @@ class ActionMiddleware {
 	        if($request->ajax()) {
 	            return response('not_auth', 403);
             }
-            return redirect()->to(url('/not-authorized'));
+            return redirect()->to(url('/not-authorized'))->with('access_denied_details', array(
+                'user_id' => $user->id,
+                'path' => $request->path(),
+                'permission' => implode(', ', (array) $action),
+            ));
         }
 		return $next($request);
 	}

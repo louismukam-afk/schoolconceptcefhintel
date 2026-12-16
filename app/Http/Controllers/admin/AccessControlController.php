@@ -219,7 +219,7 @@ class AccessControlController extends Controller {
         return redirect()->to(url('/access-control'));
     }
 
-    private function permissionSections()
+    public function permissionSections()
     {
         $sections = [];
         $known = [];

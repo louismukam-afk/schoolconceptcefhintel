@@ -206,8 +206,12 @@
                         <fieldset >
                             <div >
                                 <h5 class="text-uppercase"><strong>@lang('admin.notes') </strong></h5>
-                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE, $actions_array)) checked @endif> @lang('admin.read')</span>
-                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE_CU}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE_CU, $actions_array)) checked @endif> @lang('admin.create_update')</span>
+                                <div class="user-action inscription-check text-primary" style="margin-bottom:12px">
+                                    <label for="action-student-note"><input id="action-student-note" name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE, $actions_array)) checked @endif> Tableau de bord des notes / Consulter les notes (ACTION_STUDENT_NOTE)</label>
+                                </div>
+                                <div class="user-action inscription-check text-primary" style="margin-bottom:12px">
+                                    <label for="action-student-note-cu"><input id="action-student-note-cu" name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE_CU}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE_CU, $actions_array)) checked @endif> Saisir, modifier et importer les notes (ACTION_STUDENT_NOTE_CU)</label>
+                                </div>
                             </div>
 
                         </fieldset>
@@ -324,6 +328,21 @@
                 </div>
             </div>
 
+                <div class="col-md-12 alert alert-info">
+                    L'action ELEVE / STUDENT ouvre le module. Pour consulter les notes, activez ACTION_STUDENT_NOTE ; pour les saisir ou les importer, activez ACTION_STUDENT_NOTE_CU.
+                </div>
+                <div class="col-md-12">
+                    <h4>Actions complémentaires de tous les modules</h4>
+                    @foreach($additional_sections as $section => $items)
+                        <h5>{{ $section }}</h5>
+                        <div class="col-md-12 alert alert-warning">
+                            @foreach($items as $item)
+                                <span class="user-action text-primary" style="display:inline-block;margin-bottom:10px"><label><input type="checkbox" name="actions[]" value="{{ $item['name'] }}" @if(in_array($item['name'], $actions_array)) checked @endif> {{ $item['label'] }}</label></span>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+                <div class="col-md-12" style="margin:20px 0"><button type="submit" class="btn btn-primary">Confirmer</button></div>
             </form>
         </div>
 @endsection

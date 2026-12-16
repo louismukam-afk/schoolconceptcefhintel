@@ -33,6 +33,36 @@ class actionController extends Controller {
             $values['success']=true;
         }
 
+        $catalog = (new \ReflectionClass(Action::class))->getConstants();
+        $routeCatalog = array();
+        foreach (\Route::getRoutes() as $route) {
+            $metadata = $route->getAction();
+            foreach ((array) (isset($metadata['action']) ? $metadata['action'] : array()) as $permission) {
+                if (is_string($permission) && strpos($permission, 'ACTION_') === 0) {
+                    $catalog[$permission] = $permission;
+                    $routeCatalog[$permission][] = implode('|', $route->methods()).' /'.$route->getPath();
+                }
+            }
+        }
+        $existingView = file_get_contents(base_path('resources/views/admin/actions.blade.php'));
+        $values['additional_actions'] = array();
+        foreach (array_unique(array_values($catalog)) as $permission) {
+            if (!is_string($permission) || strpos($permission, 'ACTION_') !== 0) {
+                continue;
+            }
+            if (strpos($existingView, 'Action::'.$permission.'}}') === false) {
+                $values['additional_actions'][$permission] = isset($routeCatalog[$permission]) ? $routeCatalog[$permission] : array();
+            }
+        }
+        ksort($values['additional_actions']);
+        $values['additional_sections'] = array();
+        foreach ((new AccessControlController())->permissionSections() as $section => $items) {
+            foreach ($items as $item) {
+                if (isset($values['additional_actions'][$item['name']])) {
+                    $values['additional_sections'][$section][] = $item;
+                }
+            }
+        }
         return view('admin.actions',$values);
 	}
 
@@ -93,7 +123,7 @@ class actionController extends Controller {
 		$id = $request->input('id');
 
 		if($current_user->id != $id) {
-            $actions = $request->input('actions');
+            $actions = (array) $request->input('actions', array());
             Action::where('id_user', '=', $id)->delete();
             foreach ($actions as $a) {
                 $ac = new Action();
